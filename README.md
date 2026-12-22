@@ -7,3 +7,8 @@ Game simulasi dokter 3D: kelola klinik, lakukan anamnesis dan pemeriksaan, diagn
 - Jalankan server lokal di folder ini: `python3 -m http.server` lalu buka `http://localhost:8000`.
 
 Progres tersimpan otomatis di browser (localStorage).
+
+## Pasang sebagai aplikasi
+Setelah GitHub Pages aktif (Settings → Pages → Branch `main` → `/ (root)` → Save), buka:
+https://shabilakhadija-lab.github.io/My-Hospital/
+lalu di browser pilih **Instal aplikasi / Tambahkan ke Layar Utama**. Setelah terpasang, game dibuka dari ikon dan tetap jalan walau koneksi putus (setelah dibuka sekali).
