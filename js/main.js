@@ -20,6 +20,7 @@
   /* input kamera & ketuk */
   const ptr = new Map(); let moved = false, sx = 0, sy = 0, prev2 = null, rotMode = false, dm = null;
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  const unlock = () => { if (typeof AUD !== 'undefined') { AUD.startMusic(); } }; document.addEventListener('pointerdown', unlock, { once: true });
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 1) { moved = false; sx = e.clientX; sy = e.clientY; rotMode = e.button === 2 || e.shiftKey; dm = (G.build && ready && !rotMode) ? UI.dragBegin(e.clientX, e.clientY) : null; } if (ptr.size === 2) { if (dm) { UI.dragEnd(dm); dm = null; } prev2 = null; moved = true; } });
   cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p || !ready) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (ptr.size === 1) { if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 9) moved = true; if (!moved) return;

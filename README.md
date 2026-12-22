@@ -12,3 +12,6 @@ Progres tersimpan otomatis di browser (localStorage).
 Setelah GitHub Pages aktif (Settings → Pages → Branch `main` → `/ (root)` → Save), buka:
 https://shabilakhadija-lab.github.io/My-Hospital/
 lalu di browser pilih **Instal aplikasi / Tambahkan ke Layar Utama**. Setelah terpasang, game dibuka dari ikon dan tetap jalan walau koneksi putus (setelah dibuka sekali).
+
+## APK Android
+Tab **Releases** → `Klinik-Sehat-3D.apk` (dibangun otomatis oleh GitHub Actions setiap ada pembaruan). Unduh dan pasang di HP.

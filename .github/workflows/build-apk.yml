@@ -1,0 +1,43 @@
+name: Bangun APK Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Siapkan web (Three.js dibundel agar bisa offline)
+        run: |
+          mkdir -p www/js
+          cp -r js/* www/js/
+          cp index.html style.css icon-192.png icon-512.png www/
+          curl -sL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o www/js/three.min.js
+          test -s www/js/three.min.js
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#js/three.min.js#' www/index.html
+          sed -i '/serviceWorker/d;/manifest.webmanifest/d' www/index.html
+      - name: Capacitor Android
+        run: |
+          npm init -y >/dev/null
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3 >/dev/null
+          npx cap init "Klinik Sehat 3D" com.shabila.kliniksehat --web-dir www
+          npx cap add android
+          npx capacitor-assets generate --android
+          cd android
+          sed -i 's#<application#<application android:hardwareAccelerated="true"#' app/src/main/AndroidManifest.xml
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Rilis APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Klinik-Sehat-3D.apk
+          gh release delete apk-terbaru -y --cleanup-tag || true
+          gh release create apk-terbaru Klinik-Sehat-3D.apk --title "Klinik Sehat 3D (APK Android)" --notes "Unduh Klinik-Sehat-3D.apk lalu pasang di HP. Izinkan 'pasang dari sumber ini' bila diminta."

@@ -188,7 +188,7 @@ G.update = function (rdt) { const s = this.s; if (!s) return; let k = this.speed
     W.setTime(Math.min(18.6, h)); }
   /* kesabaran */
   if (dt > 0) { const cf = Math.min(.45, this.comfort() / 70), nurse = this.staff.some(x => x.role === 'perawat') ? .9 : 1, perk = this.perk('komunikator') ? .85 : 1;
-    this.pats.forEach(p => { if (['atReg', 'queueReg', 'waitDoc', 'atStation', 'atPharm', 'queuePh', 'toWait', 'toReg', 'toPharm'].includes(p.state)) { p.pat -= dt * (p.emerg ? 1.9 : p.vip ? .85 : .5) * (1 - cf) * nurse * perk; if (p.pat <= 0 && !p.dead) this.angryLeave(p); } }); this.forcedTick(dt); }
+    this.pats.forEach(p => { if (['atReg', 'queueReg', 'waitDoc', 'atStation', 'atPharm', 'queuePh', 'toWait', 'toReg', 'toPharm'].includes(p.state)) { p.pat -= dt * (p.emerg ? 1.9 : p.vip ? .85 : .5) * (1 - cf) * nurse * perk; if (p.pat <= 0 && !p.dead) this.angryLeave(p); } }); this.forcedTick(dt); this.coughT = (this.coughT || 0) - dt; if (this.coughT <= 0 && typeof AUD !== 'undefined' && !this.build) { this.coughT = D.rnd(9, 18); const w = this.pats.filter(p => p.state === 'waitDoc' || p.state === 'atReg'); if (w.length) { const p = w[Math.floor(Math.random() * w.length)]; if (!this.modal) AUD.sym(p); } } }
   /* entitas */
   const list = this.pats.concat(this.staff, [this.doc]); list.forEach(e => this.stepEnt(e, dt, rdt)); if (dt > 0) this.staff.forEach(e => this.staffAI(e, dt));
   this.pats.forEach(p => { let ic = null, cls = ''; if (p.state === 'atReg') ic = '📋'; else if (p.state === 'waitDoc' || p.state === 'atStation') { ic = p.emerg ? '🚑' : p.vip ? '👑' : '🩺'; cls = p.emerg ? 'emerg' : ''; } else if (p.state === 'atPharm') ic = '💊'; else if (p.state === 'queueReg' || p.state === 'queuePh') ic = '⏳';
