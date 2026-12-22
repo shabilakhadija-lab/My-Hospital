@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Klinik Sehat 3D - Simulasi Dokter</title>
+<meta name="claude:search" content="Game simulasi manajemen klinik dokter 3D. Pemain menjadi dokter: mendaftarkan pasien, anamnesis, pemeriksaan fisik dan penunjang, menegakkan diagnosis, meresepkan obat, lalu memperluas klinik, membeli alat, merekrut tenaga kesehatan dan mendesain interior bebas. Mirip Two Point Hospital versi klinik kecil.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17a398">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bubs"></div>
+
+<div id="hud" class="hidden">
+  <div class="pill money"><span>💰</span><b id="money">Rp 0</b></div>
+  <div class="pill"><span id="dayl">Hari 1</span><b id="clock">08:00</b></div>
+  <div class="pill stars"><span id="stars">★</span><i class="rep"><b id="repbar"></b></i></div>
+  <div class="spd"><button data-spd="0">⏸</button><button data-spd="1" class="on">1×</button><button data-spd="2">2×</button><button data-spd="3">3×</button></div>
+</div>
+<div id="mission" class="hidden"><small>MISI</small><span id="mtext"></span></div>
+<div id="camctl" class="hidden">
+  <button data-cam="rl">⟲</button><button data-cam="rr">⟳</button><button data-cam="zi">＋</button><button data-cam="zo">－</button><button data-cam="foc">🎯</button>
+</div>
+<div id="toasts"></div>
+<div id="bar" class="hidden">
+  <button data-open="build"><i>🏗️</i>Desain</button>
+  <button data-open="staff"><i>👥</i>Staf</button>
+  <button data-open="expand"><i>🏥</i>Perluas</button>
+  <button data-open="skill"><i>🎓</i>Keahlian</button>
+  <button data-open="menu"><i>⚙️</i>Menu</button>
+</div>
+<div id="buildbar" class="hidden"></div>
+<div id="sheetwrap" class="hidden"><div id="sheet"></div></div>
+
+<div id="loading"><img class="llogo" src="icon-192.png" alt=""><h1>Klinik Sehat 3D</h1><div class="lbar"><b id="lfill"></b></div></div>Menyiapkan klinik…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/data2.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/human.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
