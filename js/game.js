@@ -67,7 +67,7 @@ G.slotsOf = function (k) { const a = []; this.items.forEach(it => it.sl.forEach(
 G.mkEnt = function (h, kind) { const e = { kind, h, x: 0, z: 0, path: [], mv: 0, face: 0, rot: 0, pose: 'stand', act: null, t: Math.random() * 9, speed: 1.55, cb: null, work: null, bub: null, seatH: .47, lie: null, id: this.uid++ };
   W.entGroup.add(h.root); if (kind !== 'doc') h.root.traverse(m => { if (m.isMesh) m.castShadow = W.quality > 0; });
   if (kind === 'doc') e.speed = 2.1; if (kind === 'staff') e.speed = 1.8; return e; };
-G.killEnt = function (e) { if (e.bub && e.bub.parentNode) e.bub.parentNode.removeChild(e.bub); e.h.root.traverse(m => { if (m.isMesh && m.material && m.material.userData && m.material.userData.own) m.material.dispose(); }); W.entGroup.remove(e.h.root); e.dead = true; };
+G.killEnt = function (e) { e.h.root.traverse(m => { if (m.isSkinnedMesh) m.geometry.dispose(); }); e.h.skel && e.h.skel.dispose(); if (e.bub && e.bub.parentNode) e.bub.parentNode.removeChild(e.bub); e.h.root.traverse(m => { if (m.isMesh && m.material && m.material.userData && m.material.userData.own) m.material.dispose(); }); W.entGroup.remove(e.h.root); e.dead = true; };
 G.place = function (e, x, z) { e.x = x; e.z = z; e.path = []; e.h.root.position.set(x, 0, z); };
 G.goto = function (e, x, z, cb, pose, face, seatH) { e.work = null; e.act = null; e.cb = cb || null; e.arr = { pose: pose || 'stand', face: face, seatH: seatH }; if (e.pose !== 'stand') { e.pose = 'stand'; }
   const sx = Math.floor(e.x), sz = Math.floor(e.z), gx = Math.floor(x), gz = Math.floor(z); let p = W.path(sx, sz, gx, gz);

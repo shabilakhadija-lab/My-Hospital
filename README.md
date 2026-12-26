@@ -2,6 +2,13 @@
 
 Game simulasi dokter 3D: kelola klinik, lakukan anamnesis dan pemeriksaan, diagnosis, resep, perluas klinik, rekrut staf, dan desain interior bebas.
 
+- Anamnesis maksimal 5 pertanyaan; sebagian kasus harus dirujuk.
+- Pembahasan diagnosis, diagnosis banding, dan terapi sesudah tiap pasien.
+- Gambaran mikroskop (ilustrasi): Gram, KOH, apusan darah, feses, dan lainnya.
+- Adegan pasien marah, pejabat, dan konsulen senior.
+
+Isi medis hanya untuk belajar di dalam game; cek dosis dan pilihan obat ke pedoman terbaru.
+
 ## Main
 - Buka `klinik-sehat-3d.html` di browser (butuh internet untuk memuat Three.js), atau
 - Jalankan server lokal di folder ini: `python3 -m http.server` lalu buka `http://localhost:8000`.

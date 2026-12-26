@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Klinik Sehat 3D - Simulasi Dokter</title>
-<meta name="claude:search" content="Game simulasi manajemen klinik dokter 3D. Pemain menjadi dokter: mendaftarkan pasien, anamnesis, pemeriksaan fisik dan penunjang, menegakkan diagnosis, meresepkan obat, lalu memperluas klinik, membeli alat, merekrut tenaga kesehatan dan mendesain interior bebas. Mirip Two Point Hospital versi klinik kecil.">
+<meta name="claude:search" content="Game simulasi klinik dokter 3D bergaya kampung Indonesia: daftar pasien, anamnesis, pemeriksaan, pembahasan diagnosis dan terapi, gambaran mikroskop, adegan pasien, rujukan ke rumah sakit, apotek dan stok obat, mini-game, tugas harian, staf, perluas dan desain klinik.">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17a398">
+<meta name="theme-color" content="#3a2119">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,37 +19,55 @@
 <div id="bubs"></div>
 
 <div id="hud" class="hidden">
-  <div class="pill money"><span>💰</span><b id="money">Rp 0</b></div>
-  <div class="pill"><span id="dayl">Hari 1</span><b id="clock">08:00</b></div>
-  <div class="pill stars"><span id="stars">★</span><i class="rep"><b id="repbar"></b></i></div>
-  <div class="spd"><button data-spd="0">⏸</button><button data-spd="1" class="on">1×</button><button data-spd="2">2×</button><button data-spd="3">3×</button></div>
+  <div class="me"><span class="face">👩‍⚕️<b id="lvl">1</b></span><div><div class="mon">💵 <b id="money">Rp 0</b></div><div class="str"><span id="stars">★</span> <small id="rating">1,0</small></div><i class="rep"><b id="repbar"></b></i></div></div>
+  <button class="day" data-f="pause"><span id="dayl">Hari 1</span><b id="clock">08.00</b></button>
+</div>
+<div id="bar" class="hidden">
+  <button data-open="menu"><i>⚙️</i>Menu</button>
+  <button data-f="cases"><i>📚</i>Kamus</button>
+  <button data-open="staff"><i>👥</i>Staf</button>
+  <button data-open="build"><i>🔨</i>Bangun</button>
+  <button data-f="tugas"><i>📋</i>Tugas<em id="tbadge" class="hidden">0</em></button>
+</div>
+<div id="left" class="hidden">
+  <button class="ypill" data-f="tugas" id="combo">⭐ Tugas</button>
+  <button class="sq gold" data-f="apotek"><i>💊</i>Apotek</button>
+  <button class="sq gold" data-open="expand"><i>🏥</i>Perluas</button>
+  <button class="sq gold" data-open="skill"><i>🎓</i>Ilmu</button>
 </div>
 <div id="mission" class="hidden"><small>MISI</small><span id="mtext"></span></div>
 <div id="camctl" class="hidden">
-  <button data-cam="rl">⟲</button><button data-cam="rr">⟳</button><button data-cam="zi">＋</button><button data-cam="zo">－</button><button data-cam="foc">🎯</button>
+  <button class="sq" data-f="speed"><i>⏩</i><span id="speedl">1×</span></button>
+  <button class="sq gold" data-f="cam"><i>🚁</i><span id="caml">Standar</span></button>
+  <button class="sq" data-cam="rr"><i>🔄</i>Putar</button>
 </div>
+<div id="joy" class="hidden"><div></div></div>
+<div id="queue" class="hidden"></div>
 <div id="toasts"></div>
-<div id="bar" class="hidden">
-  <button data-open="build"><i>🏗️</i>Desain</button>
-  <button data-open="staff"><i>👥</i>Staf</button>
-  <button data-open="expand"><i>🏥</i>Perluas</button>
-  <button data-open="skill"><i>🎓</i>Keahlian</button>
-  <button data-open="menu"><i>⚙️</i>Menu</button>
-</div>
 <div id="buildbar" class="hidden"></div>
 <div id="sheetwrap" class="hidden"><div id="sheet"></div></div>
+<div id="mini" class="hidden"></div>
 
-<div id="loading"><img class="llogo" src="icon-192.png" alt=""><h1>Klinik Sehat 3D</h1><div class="lbar"><b id="lfill"></b></div></div>Menyiapkan klinik…</div>
+<div id="loading"><img class="llogo" src="icon-192.png" alt=""><h1>Klinik Sehat 3D</h1><div class="lbar"><b id="lfill"></b></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/data2.js"></script>
+<script src="js/rujuk.js"></script>
+<script src="js/kasus.js"></script>
+<script src="js/mikro.js"></script>
+<script src="js/infeksi.js"></script>
+<script src="js/belajar.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/human.js"></script>
 <script src="js/models.js"></script>
 <script src="js/world.js"></script>
+<script src="js/kampung.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/feat.js"></script>
+<script src="js/consult.js"></script>
+<script src="js/drama.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/main.js"></script>
 </body>

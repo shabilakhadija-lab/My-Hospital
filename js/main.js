@@ -6,7 +6,7 @@
   try { W.init(cv); } catch (e) { $('loading').innerHTML = 'Perangkat/peramban ini tidak mendukung WebGL.<br><small>' + esc(e.message) + '</small>'; console.error(e); return; }
   G.ui = UI; const lf = $('lfill'); lf && (lf.style.width = '55%');
   const pl = { name: 'Sinta', g: 'f', hijab: true, skin: D.SKIN[1] };
-  function startGame(state, fresh) { ['hud', 'bar', 'camctl'].forEach(i => $(i).classList.remove('hidden')); W.setQuality(state.set && state.set.q !== undefined ? state.set.q : 1); G.begin(state, fresh); ready = true; UI.hud(); G.sfx && fresh && G.sfx('level'); }
+  function startGame(state, fresh) { ['hud', 'bar', 'camctl', 'joy', 'queue', 'left'].forEach(i => $(i).classList.remove('hidden')); W.setQuality(state.set && state.set.q !== undefined ? state.set.q : 1); G.begin(state, fresh); ready = true; UI.hud(); G.sfx && fresh && G.sfx('level'); }
   let saved = G.load(); if (saved && !(saved.items && saved.day)) saved = null;
   if (saved) startGame(saved, false); else { const st = G.defState(Object.assign({}, pl)); st.set.q = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 2; startGame(st, true); }
   lf && (lf.style.width = '100%');
@@ -16,7 +16,7 @@
     const o = e.target.closest('[data-open]'); if (o && G.s) { G.sfx('click'); const k = o.dataset.open; if (k === 'build') UI.enterBuild(); else if (k === 'staff') UI.staffPanel(); else if (k === 'expand') UI.expandPanel(); else if (k === 'skill') UI.skillPanel(); else if (k === 'menu') UI.menuPanel(); return; }
     const sp = e.target.closest('[data-spd]'); if (sp) { G.speed = +sp.dataset.spd; UI.hud(); return; }
     const cm = e.target.closest('[data-cam]'); if (cm) { const t = W.camT, k = cm.dataset.cam; if (k === 'rl') t.yaw -= Math.PI / 4; if (k === 'rr') t.yaw += Math.PI / 4; if (k === 'zi') t.dist *= .8; if (k === 'zo') t.dist *= 1.25; if (k === 'foc') { t.tx = G.doc.x; t.tz = G.doc.z; } W.clampCam(); return; }
-    if (e.target.id === 'sheetwrap' && !UI.cons && !UI._res) UI.close(); });
+    if (e.target.id === 'sheetwrap' && !UI.cons && !UI._res && !F.evOpen && G.phase !== 'summary') UI.close(); });
   /* input kamera & ketuk */
   const ptr = new Map(); let moved = false, sx = 0, sy = 0, prev2 = null, rotMode = false, dm = null;
   cv.addEventListener('contextmenu', e => e.preventDefault());
