@@ -181,7 +181,7 @@ G.autoResult = function (e, p) { const sk = e.rec.skill, dxOK = Math.random() < 
   e.docBusy = false; e.pose = 'stand'; const c = W.nearestWalk(Math.floor(e.x), Math.floor(e.z), 4); const res = { q, dxOK, total, meds: meds.length > 0, ref: false }; this.finishConsult(p, res, false); if (c) this.goto(e, c[0] + .5, c[1] + .5); };
 
 /* ---------- simulasi utama ---------- */
-G.update = function (rdt) { const s = this.s; if (!s) return; let k = this.speed * (this.modal ? .3 : 1); if (this.build || this.modal === 2) k = 0; const dt = rdt * k;
+G.update = function (rdt) { const s = this.s; if (!s) return; let k = this.speed * (this.modal ? .3 : 1); if (this.build || this.modal === 2 || (this.ui && this.ui.cons)) k = 0; const dt = rdt * k;
   if (dt > 0 && this.phase !== 'summary') { this.t += dt; this.dayT += dt; const h = this.hour(); if (this.phase === 'open') { while (this.spawnT.length && this.spawnT[0] <= this.dayT) { this.spawnT.shift(); if (this.pats.filter(p => p.state !== 'leave').length < 12 + this.s.plotLevel * 4) this.spawnOne(); } if (this.dayT >= DAYLEN) { this.phase = 'closing'; this.closeT = 0; if (this.ui) this.ui.toast('🔔 Klinik tutup. Selesaikan pasien yang tersisa.'); } }
     if (this.phase === 'closing') { this.closeT += dt; this.pats.forEach(p => { if (['enter', 'queueReg', 'atReg', 'toReg', 'toWait', 'waitDoc'].includes(p.state)) { this.dropQ(p); this.s.rep = Math.max(0, this.s.rep - 1); this.leave(p, '😕'); } });
       if (!this.pats.some(p => p.state !== 'leave') || this.closeT > 60) { this.phase = 'summary'; this.pats.filter(p => p.state !== 'leave').forEach(p => this.dropQ(p)); this.endDay(); } }

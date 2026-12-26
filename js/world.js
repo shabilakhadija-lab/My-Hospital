@@ -74,6 +74,9 @@ W.camUpdate = function (dt) { const c = this.cam, t = this.camT, k = 1 - Math.ex
   c.yaw += (t.yaw - c.yaw) * k; c.pitch += (t.pitch - c.pitch) * k; c.dist += (t.dist - c.dist) * k; c.tx += (t.tx - c.tx) * k; c.tz += (t.tz - c.tz) * k;
   const cp = Math.cos(c.pitch); this.camera.position.set(c.tx + Math.sin(c.yaw) * cp * c.dist, Math.sin(c.pitch) * c.dist, c.tz + Math.cos(c.yaw) * cp * c.dist);
   this.camera.lookAt(c.tx, .6, c.tz); this.camera.updateMatrixWorld(); };
+W.camSnap = function () { const c = this.cam, t = this.camT; c.yaw = t.yaw; c.pitch = t.pitch; c.dist = t.dist; c.tx = t.tx; c.tz = t.tz; this.camUpdate(0); };
+/* hentikan sisa animasi kamera saat jari mulai memegang layar */
+W.camStop = function () { const c = this.cam, t = this.camT; t.yaw = c.yaw; t.pitch = c.pitch; t.dist = c.dist; t.tx = c.tx; t.tz = c.tz; };
 W.pan = function (dx, dy) { const t = this.camT, k = this.cam.dist * .0021, cy = Math.cos(t.yaw), sy = Math.sin(t.yaw);
   t.tx += -cy * dx * k - sy * dy * k; t.tz += sy * dx * k - cy * dy * k; this.clampCam(); };
 W.clampCam = function () { const t = this.camT, p = this.plot; t.tx = Math.max(p.x0 - 3, Math.min(p.x1 + 4, t.tx)); t.tz = Math.max(p.z0 - 3, Math.min(p.z1 + 6, t.tz)); t.dist = Math.max(7, Math.min(36, t.dist)); t.pitch = Math.max(.5, Math.min(1.3, t.pitch)); };

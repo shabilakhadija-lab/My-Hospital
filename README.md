@@ -2,7 +2,10 @@
 
 Game simulasi dokter 3D: kelola klinik, lakukan anamnesis dan pemeriksaan, diagnosis, resep, perluas klinik, rekrut staf, dan desain interior bebas.
 
-- Anamnesis maksimal 5 pertanyaan; sebagian kasus harus dirujuk.
+- Anamnesis dan pemeriksaan tanpa batas; sebagian kasus harus dirujuk.
+- Tes mahal perlu persetujuan: ada pasien yang setuju, ragu, atau menolak.
+- **Mode Santai** (🎈): resepsionis, periksa, dan obat tanpa anamnesis.
+- Kamera: satu jari geser, dua jari cubit dan putar.
 - Pembahasan diagnosis, diagnosis banding, dan terapi sesudah tiap pasien.
 - Gambaran mikroskop (ilustrasi): Gram, KOH, apusan darah, feses, dan lainnya.
 - Adegan pasien marah, pejabat, dan konsulen senior.

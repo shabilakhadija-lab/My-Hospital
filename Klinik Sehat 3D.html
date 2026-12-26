@@ -172,6 +172,30 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 .scene{max-height:94vh;overflow:auto}.scene .who{display:flex;align-items:center;gap:10px;text-align:left}.scene .pf{font-size:44px}.scene .say{background:#fff8e8;border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0;font-size:15px;text-align:left}
 .scene .choices{display:flex;flex-direction:column;gap:7px}.scene .opt{font-size:13px}
 
+/* ====== MODE SANTAI ====== */
+.sq.santai{background:linear-gradient(#35b8a8,#17877b)}
+#left{max-width:260px}
+#santai{position:fixed;inset:0;z-index:15;background:#1c0d08cc;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 10px) 10px calc(var(--sab) + 10px);touch-action:manipulation}
+.snt{width:min(100%,420px);max-height:100%;overflow:auto;background:var(--cream);border:3px solid var(--line);border-radius:22px;padding:14px;text-align:center;touch-action:pan-y}
+.snt-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.snt-h h2{flex:1;margin:0;font-size:19px;color:var(--teal2);text-align:left}
+.snt-h button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:17px}
+.snt button{font-family:inherit;cursor:pointer;color:var(--ink)}
+.snt-menu{display:grid;gap:9px}.snt-menu button{display:flex;gap:12px;align-items:center;text-align:left;padding:13px;border:2px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:15px;font-weight:600}
+.snt-menu i{font-style:normal;font-size:30px}.snt-menu small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.snt-card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;font-size:14px;line-height:1.45}
+.snt-card .snt-ic{font-size:46px;line-height:1.15}.snt-card b.bp{color:#17877b}
+.snt-ask{font-weight:700;margin:6px 0 9px}
+.snt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.snt-row button,.snt-shelf button{min-height:56px;border:2px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:14px;font-weight:600;padding:8px}
+.snt-shelf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.snt-shelf button.ok{background:#bdeccb}.snt-shelf button:disabled{box-shadow:none}
+.snt-no{animation:sntno .3s}@keyframes sntno{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.snt-body{width:min(100%,230px);height:auto;touch-action:manipulation}
+.snt-spot{cursor:pointer}.snt-spot circle{fill:#f6c75a;stroke:#3a2119;stroke-width:2;animation:sntp 1s infinite alternate}.snt-spot text{font-size:22px;text-anchor:middle;dominant-baseline:central}
+@keyframes sntp{from{opacity:.6}to{opacity:1}}
+.snt-log{min-height:22px;font-size:13px;font-weight:600;color:#17877b;margin-bottom:4px}
+.snt-done{font-size:21px;font-weight:700;color:#17877b;padding:34px 0}
+
 </style>
 </head>
 <body>
@@ -191,6 +215,7 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 </div>
 <div id="left" class="hidden">
   <button class="ypill" data-f="tugas" id="combo">⭐ Tugas</button>
+  <button class="sq santai" data-act="santai"><i>🎈</i>Santai</button>
   <button class="sq gold" data-f="apotek"><i>💊</i>Apotek</button>
   <button class="sq gold" data-open="expand"><i>🏥</i>Perluas</button>
   <button class="sq gold" data-open="skill"><i>🎓</i>Ilmu</button>
@@ -1309,6 +1334,9 @@ W.camUpdate = function (dt) { const c = this.cam, t = this.camT, k = 1 - Math.ex
   c.yaw += (t.yaw - c.yaw) * k; c.pitch += (t.pitch - c.pitch) * k; c.dist += (t.dist - c.dist) * k; c.tx += (t.tx - c.tx) * k; c.tz += (t.tz - c.tz) * k;
   const cp = Math.cos(c.pitch); this.camera.position.set(c.tx + Math.sin(c.yaw) * cp * c.dist, Math.sin(c.pitch) * c.dist, c.tz + Math.cos(c.yaw) * cp * c.dist);
   this.camera.lookAt(c.tx, .6, c.tz); this.camera.updateMatrixWorld(); };
+W.camSnap = function () { const c = this.cam, t = this.camT; c.yaw = t.yaw; c.pitch = t.pitch; c.dist = t.dist; c.tx = t.tx; c.tz = t.tz; this.camUpdate(0); };
+/* hentikan sisa animasi kamera saat jari mulai memegang layar */
+W.camStop = function () { const c = this.cam, t = this.camT; t.yaw = c.yaw; t.pitch = c.pitch; t.dist = c.dist; t.tx = c.tx; t.tz = c.tz; };
 W.pan = function (dx, dy) { const t = this.camT, k = this.cam.dist * .0021, cy = Math.cos(t.yaw), sy = Math.sin(t.yaw);
   t.tx += -cy * dx * k - sy * dy * k; t.tz += sy * dx * k - cy * dy * k; this.clampCam(); };
 W.clampCam = function () { const t = this.camT, p = this.plot; t.tx = Math.max(p.x0 - 3, Math.min(p.x1 + 4, t.tx)); t.tz = Math.max(p.z0 - 3, Math.min(p.z1 + 6, t.tz)); t.dist = Math.max(7, Math.min(36, t.dist)); t.pitch = Math.max(.5, Math.min(1.3, t.pitch)); };
@@ -1666,7 +1694,7 @@ G.autoResult = function (e, p) { const sk = e.rec.skill, dxOK = Math.random() < 
   e.docBusy = false; e.pose = 'stand'; const c = W.nearestWalk(Math.floor(e.x), Math.floor(e.z), 4); const res = { q, dxOK, total, meds: meds.length > 0, ref: false }; this.finishConsult(p, res, false); if (c) this.goto(e, c[0] + .5, c[1] + .5); };
 
 /* ---------- simulasi utama ---------- */
-G.update = function (rdt) { const s = this.s; if (!s) return; let k = this.speed * (this.modal ? .3 : 1); if (this.build || this.modal === 2) k = 0; const dt = rdt * k;
+G.update = function (rdt) { const s = this.s; if (!s) return; let k = this.speed * (this.modal ? .3 : 1); if (this.build || this.modal === 2 || (this.ui && this.ui.cons)) k = 0; const dt = rdt * k;
   if (dt > 0 && this.phase !== 'summary') { this.t += dt; this.dayT += dt; const h = this.hour(); if (this.phase === 'open') { while (this.spawnT.length && this.spawnT[0] <= this.dayT) { this.spawnT.shift(); if (this.pats.filter(p => p.state !== 'leave').length < 12 + this.s.plotLevel * 4) this.spawnOne(); } if (this.dayT >= DAYLEN) { this.phase = 'closing'; this.closeT = 0; if (this.ui) this.ui.toast('🔔 Klinik tutup. Selesaikan pasien yang tersisa.'); } }
     if (this.phase === 'closing') { this.closeT += dt; this.pats.forEach(p => { if (['enter', 'queueReg', 'atReg', 'toReg', 'toWait', 'waitDoc'].includes(p.state)) { this.dropQ(p); this.s.rep = Math.max(0, this.s.rep - 1); this.leave(p, '😕'); } });
       if (!this.pats.some(p => p.state !== 'leave') || this.closeT > 60) { this.phase = 'summary'; this.pats.filter(p => p.state !== 'leave').forEach(p => this.dropQ(p)); this.endDay(); } }
@@ -1801,9 +1829,9 @@ UI.caseBook = function () { const s = G.s, cb = s.cases || {}, t = G.tier(); con
   [1, 2, 3, 4].forEach(k => { body += `<div class="note" style="margin-top:8px"><b>Tingkat ${k} · ${nm[k]}</b></div>`; D.CASES.filter(c => c.tier === k).forEach(c => { const st = cb[c.id], lockR = c.tier > t, lockE = c.req && !G.avail(c); const sub = lockR ? '🔒 Butuh ' + c.tier + '⭐' : lockE ? '🔒 Butuh alat: ' + c.req.map(r => EQN[r] || r).join(', ') : st ? `Ditangani ${st.n}× · tepat ${st.ok}×` : 'Belum pernah ditemui'; body += `<div class="item ${st ? 'on' : ''}" style="${lockR || lockE ? 'opacity:.55' : ''}"><span class="t"><b>${lockR || lockE ? '❓ ' : ''}${st || (!lockR && !lockE) ? esc(c.n) : '???'}${c.emerg ? ' 🚑' : ''}</b><small>${sub}</small></span></div>`; }); });
   UI.sheet(shell('Buku Kasus', 'Standar kompetensi dokter umum', body + '</div>', '', '📚'), 2); };
 UI.menuPanel = function () { const s = G.s, q = ['Rendah', 'Sedang', 'Tinggi'][W.quality];
-  const body = `<div class="list"><button class="item" data-act="cases"><span class="t"><b>📚 Buku Kasus</b><small>Kasus yang pernah ditangani & tatalaksananya</small></span></button><button class="item" data-act="howto"><span class="t"><b>📖 Cara bermain</b></span></button><button class="item" data-act="qual"><span class="t"><b>🎨 Kualitas grafis: ${q}</b><small>Turunkan jika terasa berat di HP</small></span></button><button class="item" data-act="mus"><span class="t"><b>🎵 Musik latar: ${s.set.mus === 0 ? 'Mati' : 'Hidup'}</b></span></button><button class="item" data-act="snd"><span class="t"><b>🔊 Suara: ${s.set.snd ? 'Hidup' : 'Mati'}</b></span></button><button class="item" data-act="save"><span class="t"><b>💾 Simpan permainan</b><small>Tersimpan otomatis setiap beberapa detik</small></span></button><button class="item" data-act="newg"><span class="t"><b>🔄 Mulai game baru</b></span></button></div><div class="note" style="margin-top:10px">Game simulasi hiburan. Kasus & terapi disederhanakan; bukan pengganti nasihat medis.</div>`;
+  const body = `<div class="list"><button class="item" data-act="santai"><span class="t"><b>🎈 Mode Santai</b><small>Resepsionis, periksa, obat tanpa anamnesis</small></span></button><button class="item" data-act="cases"><span class="t"><b>📚 Buku Kasus</b><small>Kasus yang pernah ditangani & tatalaksananya</small></span></button><button class="item" data-act="howto"><span class="t"><b>📖 Cara bermain</b></span></button><button class="item" data-act="qual"><span class="t"><b>🎨 Kualitas grafis: ${q}</b><small>Turunkan jika terasa berat di HP</small></span></button><button class="item" data-act="mus"><span class="t"><b>🎵 Musik latar: ${s.set.mus === 0 ? 'Mati' : 'Hidup'}</b></span></button><button class="item" data-act="snd"><span class="t"><b>🔊 Suara: ${s.set.snd ? 'Hidup' : 'Mati'}</b></span></button><button class="item" data-act="save"><span class="t"><b>💾 Simpan permainan</b><small>Tersimpan otomatis setiap beberapa detik</small></span></button><button class="item" data-act="newg"><span class="t"><b>🔄 Mulai game baru</b></span></button></div><div class="note" style="margin-top:10px">Game simulasi hiburan. Kasus & terapi disederhanakan; bukan pengganti nasihat medis.</div>`;
   UI.sheet(shell('Menu', '', body, '', '⚙️'), 2); };
-UI.howto = function () { const body = `<div class="list"><div class="item"><span class="t">👆 <b>Geser</b> layar untuk menggeser kamera, <b>cubit</b> untuk zoom, <b>putar dua jari</b> untuk memutar. Ketuk lantai untuk memindahkan dokter.</span></div><div class="item"><span class="t">📋 <b>Daftarkan pasien</b>: ketuk ikon papan di pasien yang berdiri di meja pendaftaran.</span></div><div class="item"><span class="t">🩺 <b>Periksa</b>: ketuk ikon stetoskop pasien di ruang tunggu. Anamnesis maksimal 5 pertanyaan, lalu pemeriksaan, penunjang, tentukan diagnosis, lalu resepkan terapi.</span></div><div class="item"><span class="t">💊 <b>Apotek</b>: ketuk ikon obat untuk menyerahkan resep (atau rekrut apoteker).</span></div><div class="item"><span class="t">🚑 <b>Rujuk</b>: kasus berat atau yang tidak bisa ditegakkan di klinik harus dirujuk: buka tab Rujuk saat konsultasi, pilih poli dan tingkat kegawatan. Surat balasan RS datang besok (menu Tugas).</span></div><div class="item"><span class="t">💊 <b>Apotek</b>: jaga stok obat dan atur harga. 🕹️ Joystick kiri bawah untuk berjalan, 🧹 ketuk noda untuk membersihkan. Tombol hijau di bawah = pasien yang menunggu Anda.</span></div><div class="item"><span class="t">🏗️ <b>Desain</b>: waktu berhenti; beli perabot, <b>seret</b> untuk memindah, ↻ untuk memutar, cat lantai & dinding, bangun sekat dan pintu (pintu bisa ditaruh di dinding yang ada).</span></div><div class="item"><span class="t">⭐ Pasien puas = reputasi naik. Reputasi & alat baru (lab, EKG, rontgen, bedah minor) membuka kasus yang lebih sulit — lihat Buku Kasus & klinik bisa diperluas. Pasien yang menunggu terlalu lama akan pergi marah.</span></div></div>`;
+UI.howto = function () { const body = `<div class="list"><div class="item"><span class="t">👆 <b>Geser</b> layar untuk menggeser kamera, <b>cubit</b> untuk zoom, <b>putar dua jari</b> untuk memutar. Ketuk lantai untuk memindahkan dokter. Tombol 🎈 <b>Santai</b> = main resepsionis, periksa, dan obat tanpa anamnesis.</span></div><div class="item"><span class="t">📋 <b>Daftarkan pasien</b>: ketuk ikon papan di pasien yang berdiri di meja pendaftaran.</span></div><div class="item"><span class="t">🩺 <b>Periksa</b>: ketuk ikon stetoskop pasien di ruang tunggu. Anamnesis dan pemeriksaan bebas tanpa batas (waktu klinik berhenti). Tes mahal perlu persetujuan pasien. Lalu penunjang, tentukan diagnosis, lalu resepkan terapi.</span></div><div class="item"><span class="t">💊 <b>Apotek</b>: ketuk ikon obat untuk menyerahkan resep (atau rekrut apoteker).</span></div><div class="item"><span class="t">🚑 <b>Rujuk</b>: kasus berat atau yang tidak bisa ditegakkan di klinik harus dirujuk: buka tab Rujuk saat konsultasi, pilih poli dan tingkat kegawatan. Surat balasan RS datang besok (menu Tugas).</span></div><div class="item"><span class="t">💊 <b>Apotek</b>: jaga stok obat dan atur harga. 🕹️ Joystick kiri bawah untuk berjalan, 🧹 ketuk noda untuk membersihkan. Tombol hijau di bawah = pasien yang menunggu Anda.</span></div><div class="item"><span class="t">🏗️ <b>Desain</b>: waktu berhenti; beli perabot, <b>seret</b> untuk memindah, ↻ untuk memutar, cat lantai & dinding, bangun sekat dan pintu (pintu bisa ditaruh di dinding yang ada).</span></div><div class="item"><span class="t">⭐ Pasien puas = reputasi naik. Reputasi & alat baru (lab, EKG, rontgen, bedah minor) membuka kasus yang lebih sulit — lihat Buku Kasus & klinik bisa diperluas. Pasien yang menunggu terlalu lama akan pergi marah.</span></div></div>`;
   UI.sheet(shell('Cara Bermain', '', body, '<button class="btn p" data-act="close">Mengerti</button>', '📖'), 2); };
 
 /* ============ MODE DESAIN ============ */
@@ -2064,10 +2092,11 @@ UI.renderCons = function () { const cs = UI.cons; if (!cs) return; slides(cs); c
   const finds = type => cs.find.filter(x => x.type === type).map(findHtml).join('');
   const next = (id, label) => `<button class="btn p" data-act="tab" data-id="${id}">${label} ▶</button>`;
   let body = '', foot = '';
-  if (cs.tab === 'anam') { const left = Math.min(D.MAXQ, D.MAXQ - (cs.asked.length - 1)); body = `<div class="chat">${cs.log.map(m => `<div class="msg q">${esc(m.q)}</div><div class="msg a">${esc(m.a)}</div>`).join('')}</div><div class="ask"><div class="quota">Sisa pertanyaan <b>${'●'.repeat(Math.max(0, left))}${'○'.repeat(D.MAXQ - Math.max(0, left))}</b> ${left}/${D.MAXQ}</div><div class="opts">${D.QS.filter(q => q.id !== 'kel').map(q => `<button class="opt" data-act="ask" data-id="${q.id}" ${cs.asked.includes(q.id) || left <= 0 ? 'disabled' : ''}>${q.t}${cs.hint && c.key.includes(q.id) ? ' ⭐' : ''}</button>`).join('')}</div></div>`; foot = next('fisik', 'Periksa'); }
+  if (cs.tab === 'anam') { body = `<div class="chat">${cs.log.map(m => `<div class="msg q">${esc(m.q)}</div><div class="msg a">${esc(m.a)}</div>`).join('')}</div><div class="ask"><div class="quota">Tanya sebebasnya · ${cs.asked.length - 1} pertanyaan diajukan</div><div class="opts">${D.QS.filter(q => q.id !== 'kel').map(q => `<button class="opt" data-act="ask" data-id="${q.id}" ${cs.asked.includes(q.id) ? 'disabled' : ''}>${q.t}${cs.hint && c.key.includes(q.id) ? ' ⭐' : ''}</button>`).join('')}</div></div>`; foot = next('fisik', 'Periksa'); }
   else if (cs.tab === 'fisik') { body = finds('exam') + (cs.vit ? vit : '<button class="opt" data-act="vit" style="width:100%;margin-bottom:8px">🌡️ Ukur tanda vital<small>Tensi, nadi, suhu, napas, oksigen</small></button>') + '<div class="opts">' + D.EXAMS.map(e => `<button class="opt" data-act="exam" data-id="${e.id}" ${cs.exams.includes(e.id) ? 'disabled' : ''}>${e.t}${cs.hint && c.e && c.e[e.id] ? ' ⭐' : ''}</button>`).join('') + '</div>'; foot = next('tes', 'Penunjang'); }
   else if (cs.tab === 'tes') { body = (cs.pending ? '<div class="res">⏳ Memproses sampel…</div>' : '') + finds('tes') + '<div class="note">Pilih hanya tes yang perlu. Boleh dilewati.</div><div class="list two">' + D.TESTS.map(t => { const ok = !t.eq || G.has(t.eq), done = cs.tests.includes(t.id);
-      return `<button class="item ${done ? 'on' : ''}" data-act="test" data-id="${t.id}" ${done || cs.pending ? 'disabled' : ''}><span class="t"><b>${t.t}${cs.hint && c.t && c.t[t.id] ? ' ⭐' : ''}</b><small>${ok ? D.rp(t.p) : '🔒 Perlu ' + EQN[t.eq]}</small></span>${done ? '✓' : ''}</button>`; }).join('') + '</div>'; foot = next('dx', 'Diagnosis'); }
+      const no = cs.refused && cs.refused[t.id];
+      return `<button class="item ${done ? 'on' : ''}" data-act="test" data-id="${t.id}" ${done || no || cs.pending ? 'disabled' : ''}><span class="t"><b>${t.t}${cs.hint && c.t && c.t[t.id] ? ' ⭐' : ''}</b><small>${no ? '✋ Ditolak pasien' : ok ? D.rp(t.p) : '🔒 Perlu ' + EQN[t.eq]}</small></span>${done ? '✓' : ''}</button>`; }).join('') + '</div>'; foot = next('dx', 'Diagnosis'); }
   else if (cs.tab === 'dx') { const fa = cs.log.map(m => `<div class="res"><b>${esc(m.q)}</b><br>${esc(m.a)}</div>`).join('') + (cs.vit ? vit : '') + cs.find.map(findHtml).join('');
     body = '<div class="h3">Diagnosis kerja</div><div class="list two">' + cs.dxOpt.map(d => `<button class="item ${cs.dx === d ? 'on' : ''}" data-act="dx" data-id="${esc(d)}"><span class="t"><b>${esc(d)}</b></span>${cs.dx === d ? '✓' : ''}</button>`).join('') + '</div><details class="sumf"><summary>Lihat ringkasan temuan</summary>' + (fa || '<div class="note">Belum ada temuan.</div>') + '</details>';
     foot = `<button class="btn" data-act="tab" data-id="ref">Ragu? Rujuk 🚑</button><button class="btn p" data-act="tab" data-id="rx" ${cs.dx ? '' : 'disabled'}>Terapi ▶</button>`; }
@@ -2076,12 +2105,12 @@ UI.renderCons = function () { const cs = UI.cons; if (!cs) return; slides(cs); c
     foot = `<button class="btn" data-act="tab" data-id="ref">🚑 Rujuk</button><button class="btn g" data-act="finish" ${cs.dx && cs.rx.length ? '' : 'disabled'}>✔ Selesai</button>`; }
   else { body = '<div class="note">Rujuk bila penyakit butuh dokter spesialis, alat yang tidak ada di klinik, atau Anda belum yakin. RS akan mengirim <b>surat balasan</b> berisi diagnosis sebenarnya.</div><div class="h3">1. Ke poli mana?</div><div class="opts">' + Object.entries(AW.POLI).map(([k, a]) => `<button class="opt ${cs.poli === k ? 'on' : ''}" data-act="poli" data-id="${k}">${a[0]} ${a[1]}</button>`).join('') + '</div><div class="h3">2. Seberapa mendesak?</div><div class="opts"><button class="opt ' + (cs.urg === 'igd' ? 'on' : '') + '" data-act="urg" data-id="igd">🚑 Ambulans ke IGD<small>Nyawa/organ terancam, sekarang juga</small></button><button class="opt ' + (cs.urg === 'poli' ? 'on' : '') + '" data-act="urg" data-id="poli">📄 Surat rujukan poli<small>Stabil, bisa berangkat sendiri</small></button></div>';
     foot = `<button class="btn g" data-act="refer" ${cs.poli && cs.urg ? '' : 'disabled'}>Kirim rujukan ▶</button>`; }
-  $('sheet').innerHTML = `<div class="sh-h"><span class="av">${ic}</span><div class="hi"><h2>${esc(p.name)}, ${p.age} th</h2><small>Keluhan: ${esc(c.cc)} · ${p.bpjs ? 'BPJS' : 'Umum'}${p.vip ? ' · 👑 VIP' : ''}${p.emerg ? ' · 🚑 GAWAT' : ''}</small><div class="tbar" title="Waktu konsultasi"><b style="width:${Math.max(0, cs.time) / 60 * 100}%;${cs.time < 15 ? 'background:#c0432c' : ''}"></b></div></div><button class="btn mini-b" data-act="hint" ${cs.hint ? 'disabled' : ''}>👨‍⚕️ Konsulen<small>${cs.hint ? '⭐ aktif' : 'Rp 50 rb'}</small></button></div>
+  $('sheet').innerHTML = `<div class="sh-h"><span class="av">${ic}</span><div class="hi"><h2>${esc(p.name)}, ${p.age} th</h2><small>Keluhan: ${esc(c.cc)} · ${p.bpjs ? 'BPJS' : 'Umum'}${p.vip ? ' · 👑 VIP' : ''}${p.emerg ? ' · 🚑 GAWAT' : ''}</small></div><button class="btn mini-b" data-act="hint" ${cs.hint ? 'disabled' : ''}>👨‍⚕️ Konsulen<small>${cs.hint ? '⭐ aktif' : 'Rp 50 rb'}</small></button></div>
   <div class="tabs">${tabs.map(t => `<button class="${cs.tab === t[0] ? 'on' : ''} ${dn[t[0]] ? 'dn' : ''}" data-act="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</div><div class="sh-b" id="cb" data-tab="${cs.tab}">${body}</div><div class="sh-f">${foot}</div>`;
   const cb = $('cb'); if (cb) cb.scrollTop = keep; const ch = cb.querySelector('.chat'); if (ch) { ch.scrollTop = ch.scrollHeight; cb.querySelector('.ask').scrollTop = keepAsk; } };
 const actBase = UI.consAct;
 UI.consAct = function (a, id) { const cs = UI.cons; if (!cs || cs.pending) return;
-  if (a === 'ask') { if (cs.asked.includes(id) || cs.asked.length > D.MAXQ) return; const q = D.QS.find(x => x.id === id), p = cs.p; cs.asked.push(id); UI.spend(q.c); cs.log.push({ q: q.t, a: (p.age < 8 ? 'Kata ibunya: ' : '') + D.answer(cs.c, id) }); p.h.talk = 2.8; G.doc.h.nod = 2; G.sfx('click'); if (typeof AUD !== 'undefined' && Math.random() < .3) setTimeout(() => AUD.sym(p), 250); UI.renderCons(); return; }
+  if (a === 'ask') { if (cs.asked.includes(id)) return; const q = D.QS.find(x => x.id === id), p = cs.p; cs.asked.push(id); UI.spend(q.c); cs.log.push({ q: q.t, a: (p.age < 8 ? 'Kata ibunya: ' : '') + D.answer(cs.c, id) }); p.h.talk = 2.8; G.doc.h.nod = 2; G.sfx('click'); if (typeof AUD !== 'undefined' && Math.random() < .3) setTimeout(() => AUD.sym(p), 250); UI.renderCons(); return; }
   if (a === 'zoom') { const f = cs.find.find(f => f.mik === id); if (!f) return; const el = $('mini'); el.classList.remove('hidden'); el.innerHTML = `<div class="mbox"><button class="xr">✕</button><h2>Mikroskop</h2><p>${MIK[id].stain} · ${MIK[id].mag}</p><img class="big-slide" src="${f.img}" alt="mikroskop"></div>`; el.querySelector('.xr').onclick = () => { el.classList.add('hidden'); el.innerHTML = ''; }; return; }
   else if (a === 'poli') { cs.poli = id; G.sfx('click'); } else if (a === 'urg') { cs.urg = id; G.sfx('click'); }
   else if (a === 'hint') { if (G.s.money < 50000) return UI.toast('Uang kurang'); G.s.money -= 50000; cs.hint = true; let n = 2; cs.dxOpt = cs.dxOpt.filter(d => d === cs.c.dx || n-- <= 0); if (cs.dx && !cs.dxOpt.includes(cs.dx)) cs.dx = null; UI.toast('Konsulen: perhatikan yang bertanda ⭐'); UI.hud(); }
@@ -2092,14 +2121,14 @@ UI.finishCons = function (refer) { const cs = UI.cons, c = cs.c, p = cs.p, s = G
   if (refer) F.count('ref');
   const rx = refer && !cs.rx.includes('rujuk') ? cs.rx.concat('rujuk') : cs.rx;
   const key = c.key.filter(k => cs.asked.includes(k)).length / c.key.length; const relEx = Object.keys(c.e || {}); if (c.v && Object.keys(c.v).length) relEx.push('vit'); const exS = relEx.length ? relEx.filter(k => cs.exams.includes(k)).length / relEx.length : 1;
-  const relT = Object.keys(c.t || {}).filter(t => { const d = D.TESTS.find(x => x.id === t); return !d.eq || G.has(d.eq); }); const tS = relT.length ? relT.filter(t => cs.tests.includes(t)).length / relT.length : 1; const extra = cs.tests.filter(t => !Object.keys(c.t || {}).includes(t)).length;
+  const relT = Object.keys(c.t || {}).filter(t => { const d = D.TESTS.find(x => x.id === t); return (!d.eq || G.has(d.eq)) && !(cs.refused && cs.refused[t]); }); const tS = relT.length ? relT.filter(t => cs.tests.includes(t)).length / relT.length : 1; const extra = cs.tests.filter(t => !Object.keys(c.t || {}).includes(t)).length;
   const dxOK = cs.dx === c.dx, unsure = cs.dx === UNSURE; let rxS = G.rxScore(c, rx.filter(i => need || i !== 'rujuk')); let q, poliOK = false, urgOK = false, verdict = '';
   const base0 = .25 * key + .15 * exS + .08 * tS - .03 * extra;
   if (refer) { poliOK = cs.poli === to || (p.age < 13 && cs.poli === 'anak'); urgOK = (cs.urg === 'igd') === AW.urgent(c);
     if (need) { q = base0 + .22 * (poliOK ? 1 : .2) + .12 * (urgOK ? 1 : 0) + .18 * Math.max(rxS, dxOK ? .6 : 0) + (c.misteri && (dxOK || unsure) ? .1 : 0); verdict = poliOK && urgOK ? 'Rujukan tepat!' : !poliOK ? 'Poli tujuan kurang tepat' : 'Tingkat kegawatan kurang tepat'; }
     else { q = base0 * .8 + (poliOK ? .15 : .05) + (urgOK ? .05 : 0) + (unsure ? .08 : 0) - (c.tier === 1 ? .1 : 0); verdict = c.tier >= 3 ? 'Aman dirujuk' : 'Sebenarnya bisa ditangani di klinik'; }
   } else { q = base0 + .30 * (dxOK ? 1 : 0) + .22 * rxS; if (need && !rx.includes('rujuk')) { q *= .6; verdict = 'Pasien ini seharusnya DIRUJUK. Diagnosis akhir menyusul di surat balasan'; s.letters = s.letters || []; s.letters.unshift({ day: s.day, name: p.name, id: c.id, ok: false, need: true, read: 0 }); } }
-  if (cs.time < 0) q *= .85; if (cs.noBed) q -= .04; q = Math.max(0, Math.min(1, q));
+  if (cs.noBed) q -= .04; q = Math.max(0, Math.min(1, q));
   const good = refer ? (need ? poliOK && urgOK : false) : dxOK && !(need && !rx.includes('rujuk'));
   const hasPh = G.has('pharmacy'), mk = hasPh ? 1.4 * (s.price || 1) : 1; const medsP = cs.rx.reduce((a, i) => a + D.RX[i].p * (D.RX[i].proc ? 1 : mk), 0);
   let base = c.fee * (.5 + q) * (G.perk('cekatan') ? 1.1 : 1) * (dxOK || refer ? 1 : .6); if (p.bpjs) base *= .75;
@@ -2108,7 +2137,7 @@ UI.finishCons = function (refer) { const cs = UI.cons, c = cs.c, p = cs.p, s = G
   const res = { q, dxOK: refer ? good : dxOK, good, total, meds, ref: !!refer, urg: cs.urg, stars, rxIds: cs.rx.filter(i => D.RX[i].p > 0) };
   if (refer) { s.letters = s.letters || []; s.letters.unshift({ day: s.day, name: p.name, id: c.id, poli: cs.poli, ok: need && poliOK && urgOK, need, read: 0 }); s.letters.length = Math.min(s.letters.length, 20); }
   const pc = x => Math.round(x * 100) + '%', row = (a, b, k) => `<div class="sumrow"><span>${a}</span><b class="${k || ''}">${b}</b></div>`;
-  const body = `<div class="bigstars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>` + (verdict ? `<div class="res"><b>${verdict}</b></div>` : '') + row('Pertanyaan penting', pc(key)) + row('Pemeriksaan penting', pc(exS)) + row('Tes penting', pc(tS))
+  const body = `<div class="bigstars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>` + (verdict ? `<div class="res"><b>${verdict}</b></div>` : '') + row('Pertanyaan penting', pc(key)) + row('Pemeriksaan penting', pc(exS)) + row('Tes penting', pc(tS)) + (cs.refused && Object.keys(cs.refused).length ? row('Ditolak pasien', Object.keys(cs.refused).map(i => D.TESTS.find(t => t.id === i).t).join(', ')) : '')
     + (key < 1 ? row('Pertanyaan terlewat', c.key.filter(k => !cs.asked.includes(k)).map(k => D.QS.find(q => q.id === k).t).join(', '), 'b') : '')
     + (refer ? row('Rujukan ke', AW.POLI[cs.poli][1] + (cs.urg === 'igd' ? ' (IGD)' : ' (poli)'), poliOK && urgOK ? 'g' : 'b') + (need ? row('Seharusnya', AW.POLI[to][1] + (AW.urgent(c) ? ' (IGD)' : ' (poli)')) : '') : row('Diagnosis', dxOK ? '✓ Tepat' : '✗ ' + (c.misteri ? 'tidak bisa dipastikan di sini' : esc(c.dx)), dxOK ? 'g' : 'b') + row('Obat', pc(rxS), rxS > .7 ? 'g' : rxS < .4 ? 'b' : '')) + row('Tagihan pasien', D.rp(total), 'g') + (c.misteri ? '<div class="res lab">Surat balasan RS datang besok. Pembahasan bisa dibuka di bawah.</div>' : '') + BLJ.box(c, cs);
   $('sheet').innerHTML = shell('Konsultasi selesai', esc(p.name), body, '<button class="btn p" data-act="done">Lanjut ▶</button>', '🧾'); G.sfx(good ? 'level' : 'bad'); UI._res = { p, res };
@@ -2156,6 +2185,31 @@ const QUIZ = [
 F.konsulen = (p, res) => { const good = res.q >= .65; const q = D.pick(QUIZ), opts = D.shuffle(q[1]);
   scene('👴', p.name, (good ? '“Sebentar, Dok. Sebenarnya saya dokter konsulen, sudah 30 tahun praktik. Anamnesis dan penalaran Anda rapi.' : '“Sebentar. Saya ini dokter konsulen. Jujur saja, pemeriksaan Anda tadi masih banyak yang bolong, baca lagi pembahasannya.') + ` Coba jawab ini:<br><b>${q[0]}</b>”`,
     opts.map(a => ({ t: a, fx: () => { const ok = a === q[1][0], bonus = ok ? (good ? 750000 : 300000) : 0; G.s.money += bonus; if (ok) { rep(good ? 15 : 6); G.addXp(40); } return { ok, say: ok ? '“Tepat. Teruskan belajarnya.”' : '“Belum. Jawabannya ' + q[1][0] + '.”', note: q[2] + (bonus ? ' Honor berbagi ilmu ' + D.rp(bonus) + '.' : '') }; } })), p); };
+/* ---- persetujuan pemeriksaan mahal ---- */
+F.MAHAL = 60000;
+const sikap = p => p.sikap || (p.sikap = p.pejabat ? 'setuju' : (r => r < .4 ? 'setuju' : r < .75 || p.emerg ? 'ragu' : 'tolak')(Math.random()));
+const KATA = {
+  setuju: ['“{h} ya, Dok? Kalau memang perlu, saya ikut saja.”', '“Boleh, Dok. Yang penting ketahuan sakitnya apa.”'],
+  ragu: ['“{h}?! Mahal juga, Dok… memang harus, ya?”', '“Aduh, saya tanya keluarga dulu… Itu gunanya apa, Dok? Kok {h}?”'],
+  tolak: ['“Waduh, {h}?! Saya nggak pegang uang segitu, Dok.”', '“Nggak usah dites-tes, Dok! Kasih obat saja. {h} itu mahal!”'] };
+const BPJS = { setuju: ['“Kalau memang perlu, silakan, Dok.”'], ragu: ['“Itu ditanggung BPJS nggak, Dok? Kalau nambah {h} saya pikir-pikir.”'], tolak: ['“Saya kan pakai BPJS, kok masih ditawari yang {h}? Nggak usah, Dok.”'] };
+const consBase = UI.consAct;
+UI.consAct = function (a, id) { const cs = UI.cons; if (a !== 'test' || !cs || cs.pending) return consBase.call(UI, a, id);
+  const t = D.TESTS.find(x => x.id === id), p = cs.p;
+  if (cs.refused && cs.refused[id]) return;
+  if (t.p < F.MAHAL || cs.tests.includes(id) || (t.eq && !G.has(t.eq))) return consBase.call(UI, a, id);
+  const s = sikap(p), say = (p.age < 17 ? 'Orang tuanya: ' : '') + D.pick((p.bpjs ? BPJS : KATA)[s]).replace('{h}', D.rp(t.p));
+  const yes = () => { G.modal = 1; if (UI.cons === cs) consBase.call(UI, 'test', id); };
+  const no = () => { G.modal = 1; if (UI.cons !== cs) return; cs.refused = cs.refused || {}; cs.refused[id] = 1; UI.renderCons(); };
+  scene(s === 'tolak' ? '😠' : s === 'ragu' ? '😟' : '🙂', p.name + ' · ' + t.t, say, [
+    { t: '🗣️ Jelaskan indikasi, manfaat, risiko bila tidak diperiksa, dan biayanya', fx: () => s === 'tolak'
+      ? { ok: 1, say: '“Saya paham, Dok, tapi tetap tidak dulu. Kalau memburuk saya balik lagi.”', note: 'Penolakan setelah dijelaskan (informed refusal) adalah hak pasien. Catat di rekam medis dan beri tanda bahaya.', then: no }
+      : { ok: 1, say: '“Oh, begitu. Baik, Dok, saya setuju.”', note: 'Informed consent baik. Reputasi +2.', then: () => { rep(2); yes(); } } },
+    { t: '☝️ “Pokoknya harus diperiksa. Ikuti saja.”', fx: () => s === 'setuju'
+      ? { ok: 1, say: '“Ya sudah, Dok, saya manut.”', note: 'Pasien setuju, tetapi persetujuan tanpa penjelasan bukan informed consent yang baik.', then: yes }
+      : { say: '“Kok maksa?! Nggak jadi, Dok!”', note: 'Memaksa melanggar otonomi pasien. Reputasi −3.', then: () => { rep(-3); no(); } } },
+    { t: '↩️ “Baik, tidak usah dulu. Kita nilai dari klinis.”', fx: () => ({ ok: 1, say: '“Terima kasih, Dok.”', note: 'Pemeriksaan dibatalkan.', then: () => { G.modal = 1; } }) }]); };
+
 /* ---- pemicu ---- */
 const spawn = G.spawnPatient;
 G.spawnPatient = function (o) { o = o || {}; const s = this.s; s.drama = s.drama && s.drama.day === s.day ? s.drama : { day: s.day, n: 0, pj: 0, ks: 0 }; const d = s.drama; d.n++;
@@ -2174,6 +2228,69 @@ UI.done = function () { const r = UI._res; done.call(UI); if (r && r.p.konsulen)
 const upd = G.update; let cool = 20;
 G.update = function (rdt) { upd.call(this, rdt); if (!this.s || this.modal || this.build || this.speed === 0 || this.phase !== 'open') return; cool -= rdt; if (cool > 0) return;
   const p = this.pats.find(x => !x.wasAngry && !x.pejabat && x.state === 'waitDoc' && x.pat < 48); if (p) { cool = 50; F.angry(p); } };
+})();
+
+</script>
+<script>
+'use strict';
+/* ====== MODE SANTAI: resepsionis, periksa, obat. Tanpa anamnesis, tanpa hukuman ====== */
+(function () {
+const UPAH = 20000, BONUS = 30000;
+let el = null, chain = false, run = 0, served = 0, earned = 0, timer = null;
+const pas = () => { const pool = D.CASES.filter(c => !c.misteri && !c.emerg && c.tier <= G.tier()); const cs = D.pick(pool), age = D.ri(cs.age[0], cs.age[1]), g = cs.sex || (Math.random() < .5 ? 'm' : 'f');
+  return { cs, age, g, name: D.name(g), bpjs: Math.random() < .5, ic: age < 13 ? (g === 'f' ? '👧' : '👦') : age > 58 ? (g === 'f' ? '👵' : '👴') : g === 'f' ? '👩' : '👨' }; };
+const view = (title, html, back) => { clearTimeout(timer); el.innerHTML = `<div class="snt"><div class="snt-h">${back ? '<button data-s="home" aria-label="Kembali">◀</button>' : ''}<h2>${title}</h2><button data-s="close" aria-label="Tutup">✕</button></div>${html}</div>`;
+  el.querySelector('[data-s=close]').onclick = close; const h = el.querySelector('[data-s=home]'); if (h) h.onclick = home; };
+const shake = b => { b.classList.remove('snt-no'); void b.getBoundingClientRect(); b.classList.add('snt-no'); G.sfx('click'); };
+const later = (fn, ms) => { const r = run; timer = setTimeout(() => { if (el && r === run) fn(); }, ms); };
+const pay = n => { G.s.money += n; earned += n; UI.hud(); };
+const done = (msg, n, next) => { pay(n); G.sfx('coin'); view('Selesai', `<div class="snt-done">✅ ${msg}<br>+${D.rp(n)}</div>`, true); later(next, 850); };
+
+function home() { run++; view('🎈 Mode Santai', `<div class="snt-card">Waktu klinik berhenti. Main sesukanya.<br><b>${served}</b> pasien · <b>${D.rp(earned)}</b> sesi ini</div><div class="snt-menu">
+  <button data-m="all"><i>🔁</i><span>Shift penuh<small>Daftar, periksa, lalu obat</small></span></button>
+  <button data-m="reg"><i>📋</i><span>Resepsionis<small>Daftarkan pasien</small></span></button>
+  <button data-m="per"><i>🩺</i><span>Periksa<small>Ketuk titik yang menyala</small></span></button>
+  <button data-m="obt"><i>💊</i><span>Obat<small>Ambil sesuai resep</small></span></button></div>`);
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { run++; const m = b.dataset.m; chain = m === 'all'; if (m === 'per') periksa(pas()); else if (m === 'obt') obat(pas()); else daftar(pas()); }); }
+
+function daftar(p) {
+  const steps = [
+    ['Jaminan pasien?', ['🟢 BPJS', '💵 Umum'], p.bpjs ? 0 : 1],
+    ['Masuk kelompok usia?', ['🧒 Anak', '🧑 Dewasa', '🧓 Lansia'], p.age < 18 ? 0 : p.age >= 60 ? 2 : 1],
+    ['Beri nomor antrean', ['🎫 Cetak nomor ' + (served + 1)], 0]];
+  const step = i => { const [q, opts, ok] = steps[i]; view('📋 Resepsionis', `<div class="snt-card"><div class="snt-ic">${p.ic}</div><b>${esc(p.name)}</b>, ${p.age} tahun<br>Kartu: <b class="bp">${p.bpjs ? 'BPJS' : 'Umum (bayar sendiri)'}</b><br>“${esc(p.cs.cc)}, Dok.”</div><div class="snt-ask">${q}</div><div class="snt-row">${opts.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div>`, true);
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (+b.dataset.k !== ok) return shake(b); G.sfx('ok'); if (i < steps.length - 1) return step(i + 1); done('Pasien terdaftar', UPAH, () => { if (chain) periksa(p); else { served++; daftar(pas()); } }); }); };
+  step(0); }
+
+const SPOT = [
+  ['🌡️', 'Suhu', 100, 30, () => (36.4 + Math.random() * 2).toFixed(1).replace('.', ',') + ' °C'],
+  ['🔦', 'Mata', 100, 62, () => 'pupil isokor'],
+  ['🩺', 'Dada', 116, 128, () => 'bunyi jantung dan napas terdengar'],
+  ['🩹', 'Tensi', 42, 150, () => (D.ri(10, 14) * 10) + '/' + (D.ri(7, 9) * 10) + ' mmHg'],
+  ['✋', 'Perut', 100, 182, () => 'perut supel'],
+  ['🔨', 'Refleks', 80, 260, () => 'refleks normal']];
+function periksa(p) {
+  const list = D.shuffle(SPOT.slice()).slice(0, 4); let i = 0, log = '';
+  const step = () => { const s = list[i]; view('🩺 Periksa', `<div class="snt-ask">${p.ic} ${esc(p.name)} · ${i + 1}/${list.length}: ${s[1]}</div><div class="snt-log">${log}</div>
+    <svg class="snt-body" viewBox="0 0 200 320" role="img" aria-label="Tubuh pasien"><g stroke="#3a2119" stroke-width="3" stroke-linejoin="round"><path d="M70 205h25v95q0 10-12.500 10T70 300zM105 205h25v95q0 10-12.500 10T105 300z" fill="#5b6b8c"/><path d="M68 98Q100 84 132 98l30 88-18 8-18-52v70H74v-70l-18 52-18-8z" fill="#8fd0c6"/><circle cx="100" cy="55" r="36" fill="#f0c4a0"/></g><g fill="#3a2119"><circle cx="87" cy="54" r="3"/><circle cx="113" cy="54" r="3"/></g><path d="M90 72q10 7 20 0" fill="none" stroke="#3a2119" stroke-width="3" stroke-linecap="round"/>
+    <g class="snt-spot" tabindex="0" role="button" aria-label="Periksa ${s[1]}"><circle cx="${s[2]}" cy="${s[3]}" r="23"/><text x="${s[2]}" y="${s[3]}">${s[0]}</text></g></svg>`, true);
+    const spot = el.querySelector('.snt-spot'); spot.onclick = () => { log = s[0] + ' ' + s[1] + ': ' + s[4](); G.sfx('ok'); if (++i < list.length) return step(); done('Pemeriksaan selesai', UPAH, () => { if (chain) obat(p); else { served++; periksa(pas()); } }); }; };
+  step(); }
+
+function obat(p) {
+  const jual = i => D.RX[i] && D.RX[i].p > 0 && !D.RX[i].proc && !D.RX[i].trap;
+  let resep = p.cs.good.map(x => [].concat(x).find(jual)).filter(Boolean); if (!resep.length) resep = ['para', 'vit']; resep = Array.from(new Set(resep)).slice(0, 3);
+  if (resep.length < 2) resep.push(resep[0] === 'vit' ? 'para' : 'vit');
+  const rak = D.shuffle(resep.concat(D.shuffle(Object.keys(D.RX).filter(i => jual(i) && !resep.includes(i))).slice(0, 6 - resep.length))); let sisa = resep.length;
+  view('💊 Obat', `<div class="snt-card"><b>Resep ${esc(p.name)}</b><br>${resep.map(i => esc(D.RX[i].n)).join('<br>')}</div><div class="snt-ask">Ketuk obat yang tertulis di resep</div><div class="snt-shelf">${rak.map(i => `<button data-i="${i}">💊 ${esc(D.RX[i].n)}</button>`).join('')}</div>`, true);
+  el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (!resep.includes(b.dataset.i)) return shake(b); b.classList.add('ok'); b.disabled = true; G.sfx('ok'); if (--sisa) return;
+    served++; const n = UPAH + (chain ? BONUS : 0); if (chain) { G.s.rep += 1; G.addXp(5); } F.count('game'); done(chain ? 'Pasien pulang senang' : 'Obat diserahkan', n, () => { if (chain) daftar(pas()); else obat(pas()); }); }); }
+
+function open() { if (el || !G.s || UI.cons || G.build) return; if (!$('sheetwrap').classList.contains('hidden')) UI.close(); el = document.createElement('div'); el.id = 'santai'; document.body.appendChild(el); G.modal = 2; home(); }
+function close() { run++; clearTimeout(timer); if (!el) return; el.remove(); el = null; G.modal = 0; G.save(); UI.hud(); }
+const actBase = UI.act;
+UI.act = function (a, id) { if (a === 'santai') { G.sfx('click'); return open(); } actBase.call(UI, a, id); };
+F.santai = { open, close };
 })();
 
 </script>
@@ -2243,27 +2360,51 @@ const AUD = (function () {
     const sp = e.target.closest('[data-spd]'); if (sp) { G.speed = +sp.dataset.spd; UI.hud(); return; }
     const cm = e.target.closest('[data-cam]'); if (cm) { const t = W.camT, k = cm.dataset.cam; if (k === 'rl') t.yaw -= Math.PI / 4; if (k === 'rr') t.yaw += Math.PI / 4; if (k === 'zi') t.dist *= .8; if (k === 'zo') t.dist *= 1.25; if (k === 'foc') { t.tx = G.doc.x; t.tz = G.doc.z; } W.clampCam(); return; }
     if (e.target.id === 'sheetwrap' && !UI.cons && !UI._res && !F.evOpen && G.phase !== 'summary') UI.close(); });
-  /* input kamera & ketuk */
-  const ptr = new Map(); let moved = false, sx = 0, sy = 0, prev2 = null, rotMode = false, dm = null;
+  /* input kamera & ketuk: gerakan dihitung sekali per frame, titik lantai "menempel" di jari */
+  const ptr = new Map(); let moved = false, sx = 0, sy = 0, rotMode = false, dm = null, lock = false, g2 = null, p1 = null, vx = 0, vz = 0;
   cv.addEventListener('contextmenu', e => e.preventDefault());
   const unlock = () => { if (typeof AUD !== 'undefined') { AUD.startMusic(); } }; document.addEventListener('pointerdown', unlock, { once: true });
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 1) { moved = false; sx = e.clientX; sy = e.clientY; rotMode = e.button === 2 || e.shiftKey; dm = (G.build && ready && !rotMode) ? UI.dragBegin(e.clientX, e.clientY) : null; } if (ptr.size === 2) { if (dm) { UI.dragEnd(dm); dm = null; } prev2 = null; moved = true; } });
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); vx = vz = 0; g2 = null;
+    if (ptr.size === 1) { moved = false; lock = false; sx = e.clientX; sy = e.clientY; p1 = { x: sx, y: sy }; rotMode = e.button === 2 || e.shiftKey; dm = (G.build && ready && !rotMode) ? UI.dragBegin(e.clientX, e.clientY) : null; }
+    else { if (dm) { UI.dragEnd(dm); dm = null; } moved = true; lock = true; } });
   cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p || !ready) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (ptr.size === 1) { if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 9) moved = true; if (!moved) return;
-      if (dm) { UI.dragMove(dm, e.clientX, e.clientY); return; }
-      if (G.build && UI.bp.tab === 'floor') { const c = UI.cellAt(e.clientX, e.clientY); if (c) UI.paint(c); return; }
-      if (rotMode) { W.camT.yaw -= dx * .006; W.camT.pitch += dy * .004; W.clampCam(); } else W.pan(dx, dy); }
-    else if (ptr.size === 2) { const a = Array.from(ptr.values()), d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), ang = Math.atan2(a[1].y - a[0].y, a[1].x - a[0].x), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
-      if (prev2) { W.camT.dist *= prev2.d / Math.max(d, 1); let da = ang - prev2.a; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2; W.camT.yaw -= da; W.pan(mx - prev2.mx, my - prev2.my); W.clampCam(); } prev2 = { d, a: ang, mx, my }; } });
-  const up = e => { const had = ptr.size; ptr.delete(e.pointerId); if (had === 1 && dm && moved) UI.dragEnd(dm); else if (had === 1 && !moved && ready) UI.tap(e.clientX, e.clientY); if (had === 1) dm = null; if (ptr.size < 2) prev2 = null; if (ptr.size === 0 && UI.dirtyFloor) { UI.dirtyFloor = false; W.buildFloors(); G.s.floorMap = W.floorMap; } };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    if (ptr.size !== 1 || lock) return;
+    if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 9) moved = true; if (!moved) return;
+    if (dm) { UI.dragMove(dm, e.clientX, e.clientY); return; }
+    if (G.build && UI.bp.tab === 'floor') { const c = UI.cellAt(e.clientX, e.clientY); if (c) UI.paint(c); return; }
+    if (rotMode) { W.camT.yaw -= dx * .006; W.camT.pitch += dy * .004; W.clampCam(); } });
+  const up = e => { if (!ptr.has(e.pointerId)) return; const had = ptr.size; ptr.delete(e.pointerId); g2 = null; if (had === 1 && dm && moved) UI.dragEnd(dm); else if (had === 1 && !moved && !lock && ready && e.type === 'pointerup') UI.tap(e.clientX, e.clientY); if (had === 1) dm = null; if (ptr.size === 0) { p1 = null; if (UI.dirtyFloor) { UI.dirtyFloor = false; W.buildFloors(); G.s.floorMap = W.floorMap; } } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); W.camT.dist *= e.deltaY > 0 ? 1.1 : .9; W.clampCam(); }, { passive: false });
+  /* geser camT sehingga titik lantai di layar (x0,y0) pindah ke (x1,y1) */
+  const drag = (x0, y0, x1, y1) => { const a = W.groundAt(x0, y0); if (!a) return null; const ax = a.x, az = a.z, b = W.groundAt(x1, y1); if (!b) return null;
+    let dx = ax - b.x, dz = az - b.z; const l = Math.hypot(dx, dz); if (l > 4) { dx *= 4 / l; dz *= 4 / l; } return [dx, dz]; };
+  const move = d => { if (!d) return; W.camT.tx += d[0]; W.camT.tz += d[1]; W.clampCam(); W.camSnap(); };
+  function gesture(dt) {
+    if (!ready) return false;
+    if (ptr.size >= 2) { const [a, b] = Array.from(ptr.values()), d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if (!g2) { W.camStop(); g2 = { d, a: ang, mx, my, acc: 0, rot: false }; return true; }
+      let da = ang - g2.a; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
+      if (!g2.rot) { g2.acc += da; if (Math.abs(g2.acc) > .08) g2.rot = true; da = 0; }
+      const hold = W.groundAt(g2.mx, g2.my), hx = hold && hold.x, hz = hold && hold.z;
+      if (g2.d > 20 && d > 20) W.camT.dist *= g2.d / d;
+      if (g2.rot && d > 40) W.camT.yaw += da; /* dunia ikut arah putaran jari */
+      W.clampCam(); W.camSnap();
+      if (hold) { const n = W.groundAt(mx, my); if (n) move([hx - n.x, hz - n.z]); }
+      g2.d = d; g2.a = ang; g2.mx = mx; g2.my = my; return true; }
+    if (ptr.size === 1 && moved && !lock && !rotMode && !dm && !(G.build && UI.bp.tab === 'floor')) { const a = ptr.values().next().value;
+      if (p1) { if (a.x !== p1.x || a.y !== p1.y) { W.camSnap(); const d = drag(p1.x, p1.y, a.x, a.y); move(d); if (d && dt > 0) { vx = vx * .4 + d[0] / dt * .6; vz = vz * .4 + d[1] / dt * .6; } } else { vx *= .5; vz *= .5; } }
+      p1 = { x: a.x, y: a.y }; return true; }
+    if (!ptr.size && Math.hypot(vx, vz) > .15) { W.camT.tx += vx * dt; W.camT.tz += vz * dt; W.clampCam(); const k = Math.exp(-7 * dt); vx *= k; vz *= k; }
+    return false;
+  }
   const sv = () => { if (ready && G.s) G.save(); }; document.addEventListener('visibilitychange', () => { if (document.hidden) sv(); }); addEventListener('pagehide', sv); addEventListener('beforeunload', sv);
   /* loop */
   let last = performance.now(), hudT = 0, saveT = 0;
   function loop(now) { requestAnimationFrame(loop); const rdt = Math.min(.05, (now - last) / 1000); last = now;
+    gesture(rdt); W.camUpdate(rdt);
     if (ready) { try { G.update(rdt); } catch (e) { console.error(e); } hudT += rdt; saveT += rdt; if (hudT > .3) { hudT = 0; UI.hud(); W.setTime(Math.min(18.6, G.hour())); } if (saveT > 8) { saveT = 0; G.save(); } W.updateEnv(rdt); W.updateWalls(rdt); }
-    W.camUpdate(rdt); W.renderer.render(W.scene, W.camera); }
+    W.renderer.render(W.scene, W.camera); }
   requestAnimationFrame(loop);
   window.addEventListener('error', e => { console.error(e.message); });
 })();

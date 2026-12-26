@@ -32,6 +32,31 @@ const QUIZ = [
 F.konsulen = (p, res) => { const good = res.q >= .65; const q = D.pick(QUIZ), opts = D.shuffle(q[1]);
   scene('👴', p.name, (good ? '“Sebentar, Dok. Sebenarnya saya dokter konsulen, sudah 30 tahun praktik. Anamnesis dan penalaran Anda rapi.' : '“Sebentar. Saya ini dokter konsulen. Jujur saja, pemeriksaan Anda tadi masih banyak yang bolong, baca lagi pembahasannya.') + ` Coba jawab ini:<br><b>${q[0]}</b>”`,
     opts.map(a => ({ t: a, fx: () => { const ok = a === q[1][0], bonus = ok ? (good ? 750000 : 300000) : 0; G.s.money += bonus; if (ok) { rep(good ? 15 : 6); G.addXp(40); } return { ok, say: ok ? '“Tepat. Teruskan belajarnya.”' : '“Belum. Jawabannya ' + q[1][0] + '.”', note: q[2] + (bonus ? ' Honor berbagi ilmu ' + D.rp(bonus) + '.' : '') }; } })), p); };
+/* ---- persetujuan pemeriksaan mahal ---- */
+F.MAHAL = 60000;
+const sikap = p => p.sikap || (p.sikap = p.pejabat ? 'setuju' : (r => r < .4 ? 'setuju' : r < .75 || p.emerg ? 'ragu' : 'tolak')(Math.random()));
+const KATA = {
+  setuju: ['“{h} ya, Dok? Kalau memang perlu, saya ikut saja.”', '“Boleh, Dok. Yang penting ketahuan sakitnya apa.”'],
+  ragu: ['“{h}?! Mahal juga, Dok… memang harus, ya?”', '“Aduh, saya tanya keluarga dulu… Itu gunanya apa, Dok? Kok {h}?”'],
+  tolak: ['“Waduh, {h}?! Saya nggak pegang uang segitu, Dok.”', '“Nggak usah dites-tes, Dok! Kasih obat saja. {h} itu mahal!”'] };
+const BPJS = { setuju: ['“Kalau memang perlu, silakan, Dok.”'], ragu: ['“Itu ditanggung BPJS nggak, Dok? Kalau nambah {h} saya pikir-pikir.”'], tolak: ['“Saya kan pakai BPJS, kok masih ditawari yang {h}? Nggak usah, Dok.”'] };
+const consBase = UI.consAct;
+UI.consAct = function (a, id) { const cs = UI.cons; if (a !== 'test' || !cs || cs.pending) return consBase.call(UI, a, id);
+  const t = D.TESTS.find(x => x.id === id), p = cs.p;
+  if (cs.refused && cs.refused[id]) return;
+  if (t.p < F.MAHAL || cs.tests.includes(id) || (t.eq && !G.has(t.eq))) return consBase.call(UI, a, id);
+  const s = sikap(p), say = (p.age < 17 ? 'Orang tuanya: ' : '') + D.pick((p.bpjs ? BPJS : KATA)[s]).replace('{h}', D.rp(t.p));
+  const yes = () => { G.modal = 1; if (UI.cons === cs) consBase.call(UI, 'test', id); };
+  const no = () => { G.modal = 1; if (UI.cons !== cs) return; cs.refused = cs.refused || {}; cs.refused[id] = 1; UI.renderCons(); };
+  scene(s === 'tolak' ? '😠' : s === 'ragu' ? '😟' : '🙂', p.name + ' · ' + t.t, say, [
+    { t: '🗣️ Jelaskan indikasi, manfaat, risiko bila tidak diperiksa, dan biayanya', fx: () => s === 'tolak'
+      ? { ok: 1, say: '“Saya paham, Dok, tapi tetap tidak dulu. Kalau memburuk saya balik lagi.”', note: 'Penolakan setelah dijelaskan (informed refusal) adalah hak pasien. Catat di rekam medis dan beri tanda bahaya.', then: no }
+      : { ok: 1, say: '“Oh, begitu. Baik, Dok, saya setuju.”', note: 'Informed consent baik. Reputasi +2.', then: () => { rep(2); yes(); } } },
+    { t: '☝️ “Pokoknya harus diperiksa. Ikuti saja.”', fx: () => s === 'setuju'
+      ? { ok: 1, say: '“Ya sudah, Dok, saya manut.”', note: 'Pasien setuju, tetapi persetujuan tanpa penjelasan bukan informed consent yang baik.', then: yes }
+      : { say: '“Kok maksa?! Nggak jadi, Dok!”', note: 'Memaksa melanggar otonomi pasien. Reputasi −3.', then: () => { rep(-3); no(); } } },
+    { t: '↩️ “Baik, tidak usah dulu. Kita nilai dari klinis.”', fx: () => ({ ok: 1, say: '“Terima kasih, Dok.”', note: 'Pemeriksaan dibatalkan.', then: () => { G.modal = 1; } }) }]); };
+
 /* ---- pemicu ---- */
 const spawn = G.spawnPatient;
 G.spawnPatient = function (o) { o = o || {}; const s = this.s; s.drama = s.drama && s.drama.day === s.day ? s.drama : { day: s.day, n: 0, pj: 0, ks: 0 }; const d = s.drama; d.n++;
