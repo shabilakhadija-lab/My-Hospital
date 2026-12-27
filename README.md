@@ -4,7 +4,7 @@ Game simulasi dokter 3D: kelola klinik, lakukan anamnesis dan pemeriksaan, diagn
 
 - Anamnesis dan pemeriksaan tanpa batas; sebagian kasus harus dirujuk.
 - Tes mahal perlu persetujuan: ada pasien yang setuju, ragu, atau menolak.
-- **Mode Santai** (🎈): resepsionis, periksa, dan obat tanpa anamnesis.
+- **Mode Santai** (🎈): tetap main di klinik (daftar, periksa, ambil obat); dokter langsung memeriksa tanpa anamnesis.
 - Kamera: satu jari geser, dua jari cubit dan putar.
 - Pembahasan diagnosis, diagnosis banding, dan terapi sesudah tiap pasien.
 - Gambaran mikroskop (ilustrasi): Gram, KOH, apusan darah, feses, dan lainnya.

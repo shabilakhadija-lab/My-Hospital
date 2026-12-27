@@ -193,7 +193,7 @@ G.update = function (rdt) { const s = this.s; if (!s) return; let k = this.speed
   const list = this.pats.concat(this.staff, [this.doc]); list.forEach(e => this.stepEnt(e, dt, rdt)); if (dt > 0) this.staff.forEach(e => this.staffAI(e, dt));
   this.pats.forEach(p => { let ic = null, cls = ''; if (p.state === 'atReg') ic = '📋'; else if (p.state === 'waitDoc' || p.state === 'atStation') { ic = p.emerg ? '🚑' : p.vip ? '👑' : '🩺'; cls = p.emerg ? 'emerg' : ''; } else if (p.state === 'atPharm') ic = '💊'; else if (p.state === 'queueReg' || p.state === 'queuePh') ic = '⏳';
     if (ic) this.bub(p, ic, p.pat, cls); else if (p.bub) p.bub.style.display = 'none'; p.h.root.visible = true; });
-  this.syncBubs(); if (this.doc.work) { this.bub(this.doc, '⏱', null, 'work'); } else if (this.doc.bub) this.doc.bub.style.display = 'none';
+  this.syncBubs(); if (this.doc.work) { this.bub(this.doc, this.doc.ic || '⏱', null, 'work'); } else if (this.doc.bub) this.doc.bub.style.display = 'none';
   this.staff.forEach(e => { if (e.work) this.bub(e, e.role === 'perawat' ? '🌡️' : '⚙️', null, 'work'); else if (e.bub) e.bub.style.display = 'none'; }); };
 G.dropQ = function (p) { [this.queueReg, this.queuePh].forEach(q => { const i = q.indexOf(p); if (i >= 0) q.splice(i, 1); }); this.slotsOf('pat').forEach(s => { if (s.occ === p) s.occ = null; }); this.releaseSeat(p); if (p.station && p.station.busy === p) p.station.busy = null; };
 G.spawnOne = function () { const f = this.forced.shift(); if (f) { if (f.k === 'vip') { this.spawnPatient({ vip: true }); this.ui.toast('👑 Pasien VIP datang! Bayar 2,5x tapi tidak sabaran.'); return; }

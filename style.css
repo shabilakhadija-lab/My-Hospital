@@ -159,25 +159,6 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 .scene .choices{display:flex;flex-direction:column;gap:7px}.scene .opt{font-size:13px}
 
 /* ====== MODE SANTAI ====== */
-.sq.santai{background:linear-gradient(#35b8a8,#17877b)}
+.sq.santai{background:linear-gradient(#a8978a,#7d6c61)}
+.sq.santai.on{background:linear-gradient(#35b8a8,#17877b)}
 #left{max-width:260px}
-#santai{position:fixed;inset:0;z-index:15;background:#1c0d08cc;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 10px) 10px calc(var(--sab) + 10px);touch-action:manipulation}
-.snt{width:min(100%,420px);max-height:100%;overflow:auto;background:var(--cream);border:3px solid var(--line);border-radius:22px;padding:14px;text-align:center;touch-action:pan-y}
-.snt-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.snt-h h2{flex:1;margin:0;font-size:19px;color:var(--teal2);text-align:left}
-.snt-h button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:17px}
-.snt button{font-family:inherit;cursor:pointer;color:var(--ink)}
-.snt-menu{display:grid;gap:9px}.snt-menu button{display:flex;gap:12px;align-items:center;text-align:left;padding:13px;border:2px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:15px;font-weight:600}
-.snt-menu i{font-style:normal;font-size:30px}.snt-menu small{display:block;font-weight:400;font-size:12px;opacity:.75}
-.snt-card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;font-size:14px;line-height:1.45}
-.snt-card .snt-ic{font-size:46px;line-height:1.15}.snt-card b.bp{color:#17877b}
-.snt-ask{font-weight:700;margin:6px 0 9px}
-.snt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
-.snt-row button,.snt-shelf button{min-height:56px;border:2px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:14px;font-weight:600;padding:8px}
-.snt-shelf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.snt-shelf button.ok{background:#bdeccb}.snt-shelf button:disabled{box-shadow:none}
-.snt-no{animation:sntno .3s}@keyframes sntno{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.snt-body{width:min(100%,230px);height:auto;touch-action:manipulation}
-.snt-spot{cursor:pointer}.snt-spot circle{fill:#f6c75a;stroke:#3a2119;stroke-width:2;animation:sntp 1s infinite alternate}.snt-spot text{font-size:22px;text-anchor:middle;dominant-baseline:central}
-@keyframes sntp{from{opacity:.6}to{opacity:1}}
-.snt-log{min-height:22px;font-size:13px;font-weight:600;color:#17877b;margin-bottom:4px}
-.snt-done{font-size:21px;font-weight:700;color:#17877b;padding:34px 0}

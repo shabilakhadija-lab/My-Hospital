@@ -173,28 +173,9 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 .scene .choices{display:flex;flex-direction:column;gap:7px}.scene .opt{font-size:13px}
 
 /* ====== MODE SANTAI ====== */
-.sq.santai{background:linear-gradient(#35b8a8,#17877b)}
+.sq.santai{background:linear-gradient(#a8978a,#7d6c61)}
+.sq.santai.on{background:linear-gradient(#35b8a8,#17877b)}
 #left{max-width:260px}
-#santai{position:fixed;inset:0;z-index:15;background:#1c0d08cc;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 10px) 10px calc(var(--sab) + 10px);touch-action:manipulation}
-.snt{width:min(100%,420px);max-height:100%;overflow:auto;background:var(--cream);border:3px solid var(--line);border-radius:22px;padding:14px;text-align:center;touch-action:pan-y}
-.snt-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.snt-h h2{flex:1;margin:0;font-size:19px;color:var(--teal2);text-align:left}
-.snt-h button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:17px}
-.snt button{font-family:inherit;cursor:pointer;color:var(--ink)}
-.snt-menu{display:grid;gap:9px}.snt-menu button{display:flex;gap:12px;align-items:center;text-align:left;padding:13px;border:2px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:15px;font-weight:600}
-.snt-menu i{font-style:normal;font-size:30px}.snt-menu small{display:block;font-weight:400;font-size:12px;opacity:.75}
-.snt-card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;font-size:14px;line-height:1.45}
-.snt-card .snt-ic{font-size:46px;line-height:1.15}.snt-card b.bp{color:#17877b}
-.snt-ask{font-weight:700;margin:6px 0 9px}
-.snt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
-.snt-row button,.snt-shelf button{min-height:56px;border:2px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:14px;font-weight:600;padding:8px}
-.snt-shelf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.snt-shelf button.ok{background:#bdeccb}.snt-shelf button:disabled{box-shadow:none}
-.snt-no{animation:sntno .3s}@keyframes sntno{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.snt-body{width:min(100%,230px);height:auto;touch-action:manipulation}
-.snt-spot{cursor:pointer}.snt-spot circle{fill:#f6c75a;stroke:#3a2119;stroke-width:2;animation:sntp 1s infinite alternate}.snt-spot text{font-size:22px;text-anchor:middle;dominant-baseline:central}
-@keyframes sntp{from{opacity:.6}to{opacity:1}}
-.snt-log{min-height:22px;font-size:13px;font-weight:600;color:#17877b;margin-bottom:4px}
-.snt-done{font-size:21px;font-weight:700;color:#17877b;padding:34px 0}
 
 </style>
 </head>
@@ -215,7 +196,7 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 </div>
 <div id="left" class="hidden">
   <button class="ypill" data-f="tugas" id="combo">⭐ Tugas</button>
-  <button class="sq santai" data-act="santai"><i>🎈</i>Santai</button>
+  <button class="sq santai" data-act="santai"><i>🎈</i><span>Santai</span></button>
   <button class="sq gold" data-f="apotek"><i>💊</i>Apotek</button>
   <button class="sq gold" data-open="expand"><i>🏥</i>Perluas</button>
   <button class="sq gold" data-open="skill"><i>🎓</i>Ilmu</button>
@@ -1706,7 +1687,7 @@ G.update = function (rdt) { const s = this.s; if (!s) return; let k = this.speed
   const list = this.pats.concat(this.staff, [this.doc]); list.forEach(e => this.stepEnt(e, dt, rdt)); if (dt > 0) this.staff.forEach(e => this.staffAI(e, dt));
   this.pats.forEach(p => { let ic = null, cls = ''; if (p.state === 'atReg') ic = '📋'; else if (p.state === 'waitDoc' || p.state === 'atStation') { ic = p.emerg ? '🚑' : p.vip ? '👑' : '🩺'; cls = p.emerg ? 'emerg' : ''; } else if (p.state === 'atPharm') ic = '💊'; else if (p.state === 'queueReg' || p.state === 'queuePh') ic = '⏳';
     if (ic) this.bub(p, ic, p.pat, cls); else if (p.bub) p.bub.style.display = 'none'; p.h.root.visible = true; });
-  this.syncBubs(); if (this.doc.work) { this.bub(this.doc, '⏱', null, 'work'); } else if (this.doc.bub) this.doc.bub.style.display = 'none';
+  this.syncBubs(); if (this.doc.work) { this.bub(this.doc, this.doc.ic || '⏱', null, 'work'); } else if (this.doc.bub) this.doc.bub.style.display = 'none';
   this.staff.forEach(e => { if (e.work) this.bub(e, e.role === 'perawat' ? '🌡️' : '⚙️', null, 'work'); else if (e.bub) e.bub.style.display = 'none'; }); };
 G.dropQ = function (p) { [this.queueReg, this.queuePh].forEach(q => { const i = q.indexOf(p); if (i >= 0) q.splice(i, 1); }); this.slotsOf('pat').forEach(s => { if (s.occ === p) s.occ = null; }); this.releaseSeat(p); if (p.station && p.station.busy === p) p.station.busy = null; };
 G.spawnOne = function () { const f = this.forced.shift(); if (f) { if (f.k === 'vip') { this.spawnPatient({ vip: true }); this.ui.toast('👑 Pasien VIP datang! Bayar 2,5x tapi tidak sabaran.'); return; }
@@ -1829,9 +1810,9 @@ UI.caseBook = function () { const s = G.s, cb = s.cases || {}, t = G.tier(); con
   [1, 2, 3, 4].forEach(k => { body += `<div class="note" style="margin-top:8px"><b>Tingkat ${k} · ${nm[k]}</b></div>`; D.CASES.filter(c => c.tier === k).forEach(c => { const st = cb[c.id], lockR = c.tier > t, lockE = c.req && !G.avail(c); const sub = lockR ? '🔒 Butuh ' + c.tier + '⭐' : lockE ? '🔒 Butuh alat: ' + c.req.map(r => EQN[r] || r).join(', ') : st ? `Ditangani ${st.n}× · tepat ${st.ok}×` : 'Belum pernah ditemui'; body += `<div class="item ${st ? 'on' : ''}" style="${lockR || lockE ? 'opacity:.55' : ''}"><span class="t"><b>${lockR || lockE ? '❓ ' : ''}${st || (!lockR && !lockE) ? esc(c.n) : '???'}${c.emerg ? ' 🚑' : ''}</b><small>${sub}</small></span></div>`; }); });
   UI.sheet(shell('Buku Kasus', 'Standar kompetensi dokter umum', body + '</div>', '', '📚'), 2); };
 UI.menuPanel = function () { const s = G.s, q = ['Rendah', 'Sedang', 'Tinggi'][W.quality];
-  const body = `<div class="list"><button class="item" data-act="santai"><span class="t"><b>🎈 Mode Santai</b><small>Resepsionis, periksa, obat tanpa anamnesis</small></span></button><button class="item" data-act="cases"><span class="t"><b>📚 Buku Kasus</b><small>Kasus yang pernah ditangani & tatalaksananya</small></span></button><button class="item" data-act="howto"><span class="t"><b>📖 Cara bermain</b></span></button><button class="item" data-act="qual"><span class="t"><b>🎨 Kualitas grafis: ${q}</b><small>Turunkan jika terasa berat di HP</small></span></button><button class="item" data-act="mus"><span class="t"><b>🎵 Musik latar: ${s.set.mus === 0 ? 'Mati' : 'Hidup'}</b></span></button><button class="item" data-act="snd"><span class="t"><b>🔊 Suara: ${s.set.snd ? 'Hidup' : 'Mati'}</b></span></button><button class="item" data-act="save"><span class="t"><b>💾 Simpan permainan</b><small>Tersimpan otomatis setiap beberapa detik</small></span></button><button class="item" data-act="newg"><span class="t"><b>🔄 Mulai game baru</b></span></button></div><div class="note" style="margin-top:10px">Game simulasi hiburan. Kasus & terapi disederhanakan; bukan pengganti nasihat medis.</div>`;
+  const body = `<div class="list"><button class="item" data-act="santai"><span class="t"><b>🎈 Mode Santai</b><small>${s.set.santai ? 'Aktif · ketuk untuk mematikan' : 'Main di klinik tanpa anamnesis, langsung periksa'}</small></span></button><button class="item" data-act="cases"><span class="t"><b>📚 Buku Kasus</b><small>Kasus yang pernah ditangani & tatalaksananya</small></span></button><button class="item" data-act="howto"><span class="t"><b>📖 Cara bermain</b></span></button><button class="item" data-act="qual"><span class="t"><b>🎨 Kualitas grafis: ${q}</b><small>Turunkan jika terasa berat di HP</small></span></button><button class="item" data-act="mus"><span class="t"><b>🎵 Musik latar: ${s.set.mus === 0 ? 'Mati' : 'Hidup'}</b></span></button><button class="item" data-act="snd"><span class="t"><b>🔊 Suara: ${s.set.snd ? 'Hidup' : 'Mati'}</b></span></button><button class="item" data-act="save"><span class="t"><b>💾 Simpan permainan</b><small>Tersimpan otomatis setiap beberapa detik</small></span></button><button class="item" data-act="newg"><span class="t"><b>🔄 Mulai game baru</b></span></button></div><div class="note" style="margin-top:10px">Game simulasi hiburan. Kasus & terapi disederhanakan; bukan pengganti nasihat medis.</div>`;
   UI.sheet(shell('Menu', '', body, '', '⚙️'), 2); };
-UI.howto = function () { const body = `<div class="list"><div class="item"><span class="t">👆 <b>Geser</b> layar untuk menggeser kamera, <b>cubit</b> untuk zoom, <b>putar dua jari</b> untuk memutar. Ketuk lantai untuk memindahkan dokter. Tombol 🎈 <b>Santai</b> = main resepsionis, periksa, dan obat tanpa anamnesis.</span></div><div class="item"><span class="t">📋 <b>Daftarkan pasien</b>: ketuk ikon papan di pasien yang berdiri di meja pendaftaran.</span></div><div class="item"><span class="t">🩺 <b>Periksa</b>: ketuk ikon stetoskop pasien di ruang tunggu. Anamnesis dan pemeriksaan bebas tanpa batas (waktu klinik berhenti). Tes mahal perlu persetujuan pasien. Lalu penunjang, tentukan diagnosis, lalu resepkan terapi.</span></div><div class="item"><span class="t">💊 <b>Apotek</b>: ketuk ikon obat untuk menyerahkan resep (atau rekrut apoteker).</span></div><div class="item"><span class="t">🚑 <b>Rujuk</b>: kasus berat atau yang tidak bisa ditegakkan di klinik harus dirujuk: buka tab Rujuk saat konsultasi, pilih poli dan tingkat kegawatan. Surat balasan RS datang besok (menu Tugas).</span></div><div class="item"><span class="t">💊 <b>Apotek</b>: jaga stok obat dan atur harga. 🕹️ Joystick kiri bawah untuk berjalan, 🧹 ketuk noda untuk membersihkan. Tombol hijau di bawah = pasien yang menunggu Anda.</span></div><div class="item"><span class="t">🏗️ <b>Desain</b>: waktu berhenti; beli perabot, <b>seret</b> untuk memindah, ↻ untuk memutar, cat lantai & dinding, bangun sekat dan pintu (pintu bisa ditaruh di dinding yang ada).</span></div><div class="item"><span class="t">⭐ Pasien puas = reputasi naik. Reputasi & alat baru (lab, EKG, rontgen, bedah minor) membuka kasus yang lebih sulit — lihat Buku Kasus & klinik bisa diperluas. Pasien yang menunggu terlalu lama akan pergi marah.</span></div></div>`;
+UI.howto = function () { const body = `<div class="list"><div class="item"><span class="t">👆 <b>Geser</b> layar untuk menggeser kamera, <b>cubit</b> untuk zoom, <b>putar dua jari</b> untuk memutar. Ketuk lantai untuk memindahkan dokter. Tombol 🎈 <b>Santai</b> = mode santai: daftar pasien, periksa, ambil obat tanpa anamnesis dan diagnosis.</span></div><div class="item"><span class="t">📋 <b>Daftarkan pasien</b>: ketuk ikon papan di pasien yang berdiri di meja pendaftaran.</span></div><div class="item"><span class="t">🩺 <b>Periksa</b>: ketuk ikon stetoskop pasien di ruang tunggu. Anamnesis dan pemeriksaan bebas tanpa batas (waktu klinik berhenti). Tes mahal perlu persetujuan pasien. Lalu penunjang, tentukan diagnosis, lalu resepkan terapi.</span></div><div class="item"><span class="t">💊 <b>Apotek</b>: ketuk ikon obat untuk menyerahkan resep (atau rekrut apoteker).</span></div><div class="item"><span class="t">🚑 <b>Rujuk</b>: kasus berat atau yang tidak bisa ditegakkan di klinik harus dirujuk: buka tab Rujuk saat konsultasi, pilih poli dan tingkat kegawatan. Surat balasan RS datang besok (menu Tugas).</span></div><div class="item"><span class="t">💊 <b>Apotek</b>: jaga stok obat dan atur harga. 🕹️ Joystick kiri bawah untuk berjalan, 🧹 ketuk noda untuk membersihkan. Tombol hijau di bawah = pasien yang menunggu Anda.</span></div><div class="item"><span class="t">🏗️ <b>Desain</b>: waktu berhenti; beli perabot, <b>seret</b> untuk memindah, ↻ untuk memutar, cat lantai & dinding, bangun sekat dan pintu (pintu bisa ditaruh di dinding yang ada).</span></div><div class="item"><span class="t">⭐ Pasien puas = reputasi naik. Reputasi & alat baru (lab, EKG, rontgen, bedah minor) membuka kasus yang lebih sulit — lihat Buku Kasus & klinik bisa diperluas. Pasien yang menunggu terlalu lama akan pergi marah.</span></div></div>`;
   UI.sheet(shell('Cara Bermain', '', body, '<button class="btn p" data-act="close">Mengerti</button>', '📖'), 2); };
 
 /* ============ MODE DESAIN ============ */
@@ -2233,64 +2214,61 @@ G.update = function (rdt) { upd.call(this, rdt); if (!this.s || this.modal || th
 </script>
 <script>
 'use strict';
-/* ====== MODE SANTAI: resepsionis, periksa, obat. Tanpa anamnesis, tanpa hukuman ====== */
+/* ====== MODE SANTAI: tetap main di klinik (daftar, periksa, obat), tanpa anamnesis dan diagnosis ====== */
 (function () {
-const UPAH = 20000, BONUS = 30000;
-let el = null, chain = false, run = 0, served = 0, earned = 0, timer = null;
-const pas = () => { const pool = D.CASES.filter(c => !c.misteri && !c.emerg && c.tier <= G.tier()); const cs = D.pick(pool), age = D.ri(cs.age[0], cs.age[1]), g = cs.sex || (Math.random() < .5 ? 'm' : 'f');
-  return { cs, age, g, name: D.name(g), bpjs: Math.random() < .5, ic: age < 13 ? (g === 'f' ? '👧' : '👦') : age > 58 ? (g === 'f' ? '👵' : '👴') : g === 'f' ? '👩' : '👨' }; };
-const view = (title, html, back) => { clearTimeout(timer); el.innerHTML = `<div class="snt"><div class="snt-h">${back ? '<button data-s="home" aria-label="Kembali">◀</button>' : ''}<h2>${title}</h2><button data-s="close" aria-label="Tutup">✕</button></div>${html}</div>`;
-  el.querySelector('[data-s=close]').onclick = close; const h = el.querySelector('[data-s=home]'); if (h) h.onclick = home; };
-const shake = b => { b.classList.remove('snt-no'); void b.getBoundingClientRect(); b.classList.add('snt-no'); G.sfx('click'); };
-const later = (fn, ms) => { const r = run; timer = setTimeout(() => { if (el && r === run) fn(); }, ms); };
-const pay = n => { G.s.money += n; earned += n; UI.hud(); };
-const done = (msg, n, next) => { pay(n); G.sfx('coin'); view('Selesai', `<div class="snt-done">✅ ${msg}<br>+${D.rp(n)}</div>`, true); later(next, 850); };
+const on = () => !!(G.s && G.s.set.santai);
+/* dokter sedang memeriksa dalam mode santai: perintah lain ditahan supaya pasien tidak tertinggal di kursi */
+const sibuk = () => { const d = G.doc, p = d && d.ex; return !!(p && !p.dead && p.inConsult && d.task && d.task.p === p); };
+const tahan = () => { UI.toast('🩺 Selesaikan dulu pemeriksaannya, sebentar lagi.'); };
+const aktif = p => G.doc.task && G.doc.task.p === p && !p.dead;
+const bed = d => d.ex && d.ex.station && d.ex.station.sl.find(s => s.k === 'doc');
 
-function home() { run++; view('🎈 Mode Santai', `<div class="snt-card">Waktu klinik berhenti. Main sesukanya.<br><b>${served}</b> pasien · <b>${D.rp(earned)}</b> sesi ini</div><div class="snt-menu">
-  <button data-m="all"><i>🔁</i><span>Shift penuh<small>Daftar, periksa, lalu obat</small></span></button>
-  <button data-m="reg"><i>📋</i><span>Resepsionis<small>Daftarkan pasien</small></span></button>
-  <button data-m="per"><i>🩺</i><span>Periksa<small>Ketuk titik yang menyala</small></span></button>
-  <button data-m="obt"><i>💊</i><span>Obat<small>Ambil sesuai resep</small></span></button></div>`);
-  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { run++; const m = b.dataset.m; chain = m === 'all'; if (m === 'per') periksa(pas()); else if (m === 'obt') obat(pas()); else daftar(pas()); }); }
+/* ---------- periksa: dokter mendatangi pasien, ukur suhu, stetoskop, lalu tulis resep ---------- */
+const openBase = UI.openConsult;
+UI.openConsult = function (p) { if (!on()) return openBase.call(UI, p);
+  const d = G.doc; d.ex = p; G.sfx('click'); if (typeof AUD !== 'undefined') setTimeout(() => AUD.sym(p), 250);
+  const lanjut = () => aktif(p) && p.inConsult;
+  const aksi = (ic, dur, act, next) => { if (!lanjut()) return; d.ic = ic; G.work(d, dur, act, () => { d.ic = null; G.sfx('ok'); next(); }); };
+  const x = p.x + .65, z = p.z + .15;
+  G.goto(d, x, z, () => { if (!lanjut()) return; p.h.talk = 1.6;
+    aksi('🌡️', 1.3, 'exam', () => aksi('🩺', 1.8, 'exam', () => { const kembali = () => aksi('📝', 1.2, 'write', () => selesai(p)); const s = bed(d); if (s) G.gotoSlot(d, s, kembali); else kembali(); })); }, 'stand', [p.x - x, p.z - z]); };
+function selesai(p) { const c = p.cs, rujuk = AW.need(c);
+  const obat = []; c.good.forEach(g => { const i = [].concat(g).find(k => D.RX[k] && !D.RX[k].edu && !D.RX[k].ref && !D.RX[k].trap && (!D.RX[k].eq || G.has(D.RX[k].eq))); if (i) obat.push(i); });
+  const mk = G.has('pharmacy') ? 1.4 * (G.s.price || 1) : 1, biaya = obat.reduce((a, i) => a + D.RX[i].p * (D.RX[i].proc ? 1 : mk), 0);
+  const q = .75, total = (c.fee * (.5 + q) * (G.perk('cekatan') ? 1.1 : 1) + biaya) * (p.bpjs ? .75 : 1);
+  const res = { q, dxOK: true, good: true, total, meds: !rujuk && obat.some(i => D.RX[i].p > 0 && !D.RX[i].proc), ref: rujuk, stars: 4, rxIds: obat.filter(i => D.RX[i].p > 0) };
+  G.doc.ex = null; UI.toast((rujuk ? '🚑 Dirujuk: ' : '✅ ') + p.name + ' · ' + c.n); G.finishConsult(p, res, true); if (rujuk) { F.count('ref'); if (AW.urgent(c)) F.ambulance(); } UI.hud(); }
 
-function daftar(p) {
-  const steps = [
-    ['Jaminan pasien?', ['🟢 BPJS', '💵 Umum'], p.bpjs ? 0 : 1],
-    ['Masuk kelompok usia?', ['🧒 Anak', '🧑 Dewasa', '🧓 Lansia'], p.age < 18 ? 0 : p.age >= 60 ? 2 : 1],
-    ['Beri nomor antrean', ['🎫 Cetak nomor ' + (served + 1)], 0]];
-  const step = i => { const [q, opts, ok] = steps[i]; view('📋 Resepsionis', `<div class="snt-card"><div class="snt-ic">${p.ic}</div><b>${esc(p.name)}</b>, ${p.age} tahun<br>Kartu: <b class="bp">${p.bpjs ? 'BPJS' : 'Umum (bayar sendiri)'}</b><br>“${esc(p.cs.cc)}, Dok.”</div><div class="snt-ask">${q}</div><div class="snt-row">${opts.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div>`, true);
-    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (+b.dataset.k !== ok) return shake(b); G.sfx('ok'); if (i < steps.length - 1) return step(i + 1); done('Pasien terdaftar', UPAH, () => { if (chain) periksa(p); else { served++; daftar(pas()); } }); }); };
-  step(0); }
+/* ---------- obat: ambil dari lemari, lalu serahkan ke pasien di apotek ---------- */
+const dispBase = G.cmdDispense;
+G.cmdDispense = function (p) { if (!on()) return dispBase.call(this, p); if (sibuk()) return tahan();
+  this.cancelWalk(); const d = this.doc; d.task = { k: 'ph', p };
+  const meja = this.slotsOf('staff').find(s => s.it.id === 'pharmacy'), lemari = this.items.find(i => i.id === 'cabinet');
+  const lanjut = () => aktif(p) && p.state === 'atPharm';
+  const serah = () => { const beri = () => { if (!lanjut()) return; d.ic = '💊'; this.work(d, 1, 'talk', () => { d.ic = null; d.task = null; if (p.state === 'atPharm') this.dispenseDone(p); }); };
+    if (meja) this.goto(d, meja.x, meja.z, beri, 'stand', [meja.fx, meja.fz]); else this.goto(d, p.x, p.z + .8, beri); };
+  const c = lemari && W.nearestWalk(lemari.x, lemari.z, 2); if (!c) return serah();
+  this.goto(d, c[0] + .5, c[1] + .5, () => { if (!lanjut()) return; d.ic = '🗄️'; this.work(d, .9, 'write', () => { d.ic = null; serah(); }); }, 'stand', [lemari.x + .5 - (c[0] + .5), lemari.z + .5 - (c[1] + .5)]); };
 
-const SPOT = [
-  ['🌡️', 'Suhu', 100, 30, () => (36.4 + Math.random() * 2).toFixed(1).replace('.', ',') + ' °C'],
-  ['🔦', 'Mata', 100, 62, () => 'pupil isokor'],
-  ['🩺', 'Dada', 116, 128, () => 'bunyi jantung dan napas terdengar'],
-  ['🩹', 'Tensi', 42, 150, () => (D.ri(10, 14) * 10) + '/' + (D.ri(7, 9) * 10) + ' mmHg'],
-  ['✋', 'Perut', 100, 182, () => 'perut supel'],
-  ['🔨', 'Refleks', 80, 260, () => 'refleks normal']];
-function periksa(p) {
-  const list = D.shuffle(SPOT.slice()).slice(0, 4); let i = 0, log = '';
-  const step = () => { const s = list[i]; view('🩺 Periksa', `<div class="snt-ask">${p.ic} ${esc(p.name)} · ${i + 1}/${list.length}: ${s[1]}</div><div class="snt-log">${log}</div>
-    <svg class="snt-body" viewBox="0 0 200 320" role="img" aria-label="Tubuh pasien"><g stroke="#3a2119" stroke-width="3" stroke-linejoin="round"><path d="M70 205h25v95q0 10-12.500 10T70 300zM105 205h25v95q0 10-12.500 10T105 300z" fill="#5b6b8c"/><path d="M68 98Q100 84 132 98l30 88-18 8-18-52v70H74v-70l-18 52-18-8z" fill="#8fd0c6"/><circle cx="100" cy="55" r="36" fill="#f0c4a0"/></g><g fill="#3a2119"><circle cx="87" cy="54" r="3"/><circle cx="113" cy="54" r="3"/></g><path d="M90 72q10 7 20 0" fill="none" stroke="#3a2119" stroke-width="3" stroke-linecap="round"/>
-    <g class="snt-spot" tabindex="0" role="button" aria-label="Periksa ${s[1]}"><circle cx="${s[2]}" cy="${s[3]}" r="23"/><text x="${s[2]}" y="${s[3]}">${s[0]}</text></g></svg>`, true);
-    const spot = el.querySelector('.snt-spot'); spot.onclick = () => { log = s[0] + ' ' + s[1] + ': ' + s[4](); G.sfx('ok'); if (++i < list.length) return step(); done('Pemeriksaan selesai', UPAH, () => { if (chain) obat(p); else { served++; periksa(pas()); } }); }; };
-  step(); }
+/* ---------- tanpa drama, pasien lebih sabar ---------- */
+const bubble = G.onBubble;
+G.onBubble = function (e) { if (on()) { if (sibuk()) return tahan(); e.met = true; } bubble.call(this, e); };
+const goto = G.goto;
+G.goto = function (e, ...a) { if (e === this.doc) e.ic = null; return goto.call(this, e, ...a); };
+const tap = UI.tap;
+UI.tap = function (x, y) { if (on() && !G.build && !G.modal && sibuk()) return tahan(); tap.call(UI, x, y); };
+const upd = G.update;
+G.update = function (rdt) { if (on()) this.pats.forEach(p => { p.wasAngry = true; if (!this.modal && !this.build && ['atReg', 'queueReg', 'waitDoc', 'atStation', 'atPharm', 'queuePh'].includes(p.state)) p.pat = Math.min(100, p.pat + rdt * this.speed * .3); }); upd.call(this, rdt); };
 
-function obat(p) {
-  const jual = i => D.RX[i] && D.RX[i].p > 0 && !D.RX[i].proc && !D.RX[i].trap;
-  let resep = p.cs.good.map(x => [].concat(x).find(jual)).filter(Boolean); if (!resep.length) resep = ['para', 'vit']; resep = Array.from(new Set(resep)).slice(0, 3);
-  if (resep.length < 2) resep.push(resep[0] === 'vit' ? 'para' : 'vit');
-  const rak = D.shuffle(resep.concat(D.shuffle(Object.keys(D.RX).filter(i => jual(i) && !resep.includes(i))).slice(0, 6 - resep.length))); let sisa = resep.length;
-  view('💊 Obat', `<div class="snt-card"><b>Resep ${esc(p.name)}</b><br>${resep.map(i => esc(D.RX[i].n)).join('<br>')}</div><div class="snt-ask">Ketuk obat yang tertulis di resep</div><div class="snt-shelf">${rak.map(i => `<button data-i="${i}">💊 ${esc(D.RX[i].n)}</button>`).join('')}</div>`, true);
-  el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (!resep.includes(b.dataset.i)) return shake(b); b.classList.add('ok'); b.disabled = true; G.sfx('ok'); if (--sisa) return;
-    served++; const n = UPAH + (chain ? BONUS : 0); if (chain) { G.s.rep += 1; G.addXp(5); } F.count('game'); done(chain ? 'Pasien pulang senang' : 'Obat diserahkan', n, () => { if (chain) daftar(pas()); else obat(pas()); }); }); }
-
-function open() { if (el || !G.s || UI.cons || G.build) return; if (!$('sheetwrap').classList.contains('hidden')) UI.close(); el = document.createElement('div'); el.id = 'santai'; document.body.appendChild(el); G.modal = 2; home(); }
-function close() { run++; clearTimeout(timer); if (!el) return; el.remove(); el = null; G.modal = 0; G.save(); UI.hud(); }
-const actBase = UI.act;
-UI.act = function (a, id) { if (a === 'santai') { G.sfx('click'); return open(); } actBase.call(UI, a, id); };
-F.santai = { open, close };
+/* ---------- tombol ---------- */
+const tombol = () => { const b = document.querySelector('#left [data-act=santai]'); if (!b) return; b.classList.toggle('on', on()); b.querySelector('span').textContent = on() ? 'Santai ✓' : 'Santai'; };
+const hud = UI.hud;
+UI.hud = function () { hud.call(UI); tombol(); };
+const act = UI.act;
+UI.act = function (a, id) { if (a !== 'santai') return act.call(UI, a, id);
+  if (!G.s || UI.cons) return; G.s.set.santai = on() ? 0 : 1; if (!$('sheetwrap').classList.contains('hidden')) UI.close(); G.sfx('click'); G.save(); UI.hud();
+  UI.toast(on() ? '🎈 Mode Santai aktif: ketuk 🩺, dokter langsung memeriksa.' : '📚 Mode biasa: anamnesis dan diagnosis kembali.'); };
+F.santai = { on, sibuk };
 })();
 
 </script>
