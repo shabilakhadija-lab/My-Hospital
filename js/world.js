@@ -42,7 +42,11 @@ W.idx = (x, z) => (z - W.GZ0) * W.GW + (x - W.GX0);
 W.inGrid = (x, z) => x >= W.GX0 && x < W.GX0 + W.GW && z >= W.GZ0 && z < W.GZ0 + W.GD;
 W.inPlot = (x, z) => x >= W.plot.x0 && x <= W.plot.x1 && z >= W.plot.z0 && z <= W.plot.z1;
 W.isSide = (x, z) => (z === W.plot.z1 + 1 || z === W.plot.z1 + 2) && x >= -9 && x <= W.plot.x1 + 14;
-W.walk = (x, z) => W.inGrid(x, z) && ((W.inPlot(x, z) && !W.blk[W.idx(x, z)]) || W.isSide(x, z));
+/* benda padat di luar klinik (koordinat dunia x0,x1,z0,z1), relatif z1 = tepi depan klinik */
+W.solids = () => { const z1 = D.PLOTS[0].z1, a = [[31, 38, -15, 14], [-10, 2, z1 + 4, z1 + 5], [5, 26, z1 + 4, z1 + 5], [11, 13, z1 + 5, z1 + 6]];
+  [-13, -5, 24.5, 28].forEach(x => a.push([x - .2, x + .2, z1 + 3.4, z1 + 3.8])); [8, 9.5, -2.5].forEach(x => a.push([x - .5, x + .5, z1 + 3.3, z1 + 3.8])); return a; };
+W.outOk = (x, z) => { if (x < -13 || x > 45 || z < -10 || z > D.PLOTS[0].z1 + 13) return false; const S = W._solids || (W._solids = W.solids()), cx = x + .5, cz = z + .5; return !S.some(r => cx >= r[0] && cx < r[1] && cz >= r[2] && cz < r[3]); };
+W.walk = (x, z) => W.inGrid(x, z) && (W.inPlot(x, z) ? !W.blk[W.idx(x, z)] : W.outOk(x, z));
 W.rotL = (lx, lz, w, d, r) => r === 0 ? [lx, lz] : r === 1 ? [d - lz, lx] : r === 2 ? [w - lx, d - lz] : [lz, w - lx];
 W.rotV = (v, r) => r === 0 ? [v[0], v[1]] : r === 1 ? [-v[1], v[0]] : r === 2 ? [-v[0], -v[1]] : [v[1], -v[0]];
 W.size = (def, r) => r % 2 ? [def.d, def.w] : [def.w, def.d];
@@ -51,14 +55,14 @@ W.cellsOf = (def, x, z, r) => { const [rw, rd] = W.size(def, r), a = [], blk = [
 W.slotWorld = (def, x, z, r, s) => { const p = W.rotL(s.x, s.z, def.w, def.d, r), f = W.rotV(s.f, r); return { x: x + p[0], z: z + p[1], fx: f[0], fz: f[1], k: s.k, t: s.t }; };
 
 /* ---------- pathfinding A* ---------- */
-W.canMove = (x, z, nx, nz) => { const z1 = W.plot.z1;
-  if ((z <= z1 && nz > z1) || (z > z1 && nz <= z1)) { if (!(x === nx && x === D.DOORX)) return false; }
+W.canMove = (x, z, nx, nz) => {
+  if (W.inPlot(x, z) !== W.inPlot(nx, nz)) { if (!(x === nx && x === D.DOORX && Math.max(z, nz) === W.plot.z1 + 1)) return false; }
   if (x !== nx && z !== nz) return W.walk(nx, z) && W.walk(x, nz); return true; };
 W.path = function (sx, sz, gx, gz) { /* sel integer, mengembalikan array sel [x,z] atau null */
   if (sx === gx && sz === gz) return [[gx, gz]];
   const GW = this.GW, key = (x, z) => this.idx(x, z), open = [[0, sx, sz]], g = new Map(), from = new Map(), closed = new Set(); g.set(key(sx, sz), 0);
   const dirs = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.41], [1, -1, 1.41], [-1, 1, 1.41], [-1, -1, 1.41]]; let it = 0;
-  while (open.length && it++ < 4000) {
+  while (open.length && it++ < 9000) {
     let bi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i; const [, cx, cz] = open.splice(bi, 1)[0]; const ck = key(cx, cz);
     if (closed.has(ck)) continue; closed.add(ck);
     if (cx === gx && cz === gz) { const p = [[cx, cz]]; let k = ck; while (from.has(k)) { const f = from.get(k); p.push([f[0], f[1]]); k = key(f[0], f[1]); } return p.reverse(); }
@@ -67,7 +71,7 @@ W.path = function (sx, sz, gx, gz) { /* sel integer, mengembalikan array sel [x,
       const ng = g.get(ck) + c; if (g.has(nk) && g.get(nk) <= ng) continue; g.set(nk, ng); from.set(nk, [cx, cz]);
       open.push([ng + Math.hypot(gx - nx, gz - nz) * 1.05, nx, nz]); }
   } return null; };
-W.nearestWalk = function (x, z, rad) { rad = rad || 4; if (this.walk(x, z)) return [x, z]; for (let r = 1; r <= rad; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; if (this.walk(x + i, z + j)) return [x + i, z + j]; } return null; };
+W.nearestWalk = function (x, z, rad) { rad = rad || 4; if (this.walk(x, z)) return [x, z]; const side = this.inPlot(x, z); for (const same of [true, false]) for (let r = 1; r <= rad; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; if (same && this.inPlot(x + i, z + j) !== side) continue; if (this.walk(x + i, z + j)) return [x + i, z + j]; } return null; };
 
 /* ---------- kamera ---------- */
 W.camUpdate = function (dt) { const c = this.cam, t = this.camT, k = 1 - Math.exp(-10 * dt);
@@ -79,7 +83,7 @@ W.camSnap = function () { const c = this.cam, t = this.camT; c.yaw = t.yaw; c.pi
 W.camStop = function () { const c = this.cam, t = this.camT; t.yaw = c.yaw; t.pitch = c.pitch; t.dist = c.dist; t.tx = c.tx; t.tz = c.tz; };
 W.pan = function (dx, dy) { const t = this.camT, k = this.cam.dist * .0021, cy = Math.cos(t.yaw), sy = Math.sin(t.yaw);
   t.tx += -cy * dx * k - sy * dy * k; t.tz += sy * dx * k - cy * dy * k; this.clampCam(); };
-W.clampCam = function () { const t = this.camT, p = this.plot; t.tx = Math.max(p.x0 - 3, Math.min(p.x1 + 4, t.tx)); t.tz = Math.max(p.z0 - 3, Math.min(p.z1 + 6, t.tz)); t.dist = Math.max(7, Math.min(36, t.dist)); t.pitch = Math.max(.5, Math.min(1.3, t.pitch)); };
+W.clampCam = function () { const t = this.camT, p = this.plot; const d = typeof G !== 'undefined' && G.doc; t.tx = Math.max(Math.min(p.x0 - 3, d ? d.x : 0), Math.min(Math.max(p.x1 + 4, d ? d.x : 0), t.tx)); t.tz = Math.max(Math.min(p.z0 - 3, d ? d.z : 0), Math.min(Math.max(p.z1 + 6, d ? d.z : 0), t.tz)); t.dist = Math.max(7, Math.min(36, t.dist)); t.pitch = Math.max(.5, Math.min(1.3, t.pitch)); };
 W.groundAt = function (cx, cy) { const v = new THREE.Vector2(cx / this.W * 2 - 1, -(cy / this.H) * 2 + 1); this.raycaster.setFromCamera(v, this.camera); const p = new THREE.Vector3();
   return this.raycaster.ray.intersectPlane(this.plane, p) ? p : null; };
 W.toScreen = function (x, y, z) { const v = new THREE.Vector3(x, y, z).project(this.camera); return { x: (v.x * .5 + .5) * this.W, y: (-v.y * .5 + .5) * this.H, vis: v.z < 1 && v.z > -1 }; };

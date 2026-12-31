@@ -4,12 +4,15 @@ const HUM = {};
 /* tabung berkulit (skinned): cincin [y, rx, rz, tulangA, tulangB, bobotB, material] */
 HUM.tube = function (rings, cx, cz, seg, fat) {
   if (fat) rings = rings.map(r => [r[0], r[1] * fat, r[2] * fat].concat(r.slice(3)));
-  const pos = [], si = [], sw = [], idx = [], groups = [], n = seg + 1;
-  rings.forEach(r => { for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; pos.push(cx + Math.sin(a) * r[1], r[0], cz + Math.cos(a) * r[2]); si.push(r[3], r[4], 0, 0); sw.push(1 - r[5], r[5], 0, 0); } });
+  seg = Math.round(seg * 1.5); const fine = [rings[0]];
+  for (let j = 1; j < rings.length; j++) { const a = rings[j - 1], b = rings[j]; if (Math.abs(b[0] - a[0]) > .03 && a[3] === b[3] && a[4] === b[4]) fine.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 * 1.012, (a[2] + b[2]) / 2 * 1.012, b[3], b[4], (a[5] + b[5]) / 2, b[6]]); fine.push(b); }
+  rings = fine;
+  const pos = [], uv = [], si = [], sw = [], idx = [], groups = [], n = seg + 1;
+  rings.forEach(r => { for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, f = r[1] > .02 ? 1 + .018 * Math.sin(a * 3 + r[0] * 47) * Math.sin(r[0] * 23 + a) : 1; pos.push(cx + Math.sin(a) * r[1] * f, r[0], cz + Math.cos(a) * r[2] * f); uv.push(i / seg, r[0]); si.push(r[3], r[4], 0, 0); sw.push(1 - r[5], r[5], 0, 0); } });
   for (let j = 0; j < rings.length - 1; j++) { const start = idx.length, up = rings[j + 1][0] > rings[j][0];
     for (let i = 0; i < seg; i++) { const p = j * n + i, q = p + n; if (up) idx.push(p, p + 1, q, p + 1, q + 1, q); else idx.push(p, q, p + 1, p + 1, q, q + 1); }
     const m = rings[j + 1][6] || 0, last = groups[groups.length - 1]; if (last && last.m === m) last.n += idx.length - start; else groups.push({ s: start, n: idx.length - start, m }); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
   g.setIndex(idx); groups.forEach(q => g.addGroup(q.s, q.n, q.m)); g.computeVertexNormals();
   const nr = g.attributes.normal; for (let j = 0; j < rings.length; j++) { const a = j * n, b = a + seg; const x = (nr.getX(a) + nr.getX(b)) / 2, y = (nr.getY(a) + nr.getY(b)) / 2, z = (nr.getZ(a) + nr.getZ(b)) / 2; nr.setXYZ(a, x, y, z); nr.setXYZ(b, x, y, z); }
   return g;
@@ -21,8 +24,8 @@ HUM.headGeo = function (female) { const k = 'head' + (female ? 'f' : 'm'); if (G
   g.computeVertexNormals(); return GFX.geo[k] = g; };
 HUM.make = function (o) {
   const sc = o.h || 1, female = o.g === 'f';
-  const SK = (hex, r) => GFX.mat(hex, { roughness: r || .6, skinning: true });
-  const skin = GFX.mat(o.skin, { roughness: .6 }), shoe = GFX.mat(o.shoe || '#2a2623', { roughness: .45 }), hairM = GFX.mat(o.hair, { roughness: .55, side: THREE.DoubleSide });
+  const SK = (hex, r) => GFX.mat(hex, r ? { roughness: r, skinning: true, bumpMap: HUM.clothTex(), bumpScale: .003 } : { roughness: .55, skinning: true });
+  const skin = GFX.mat(o.skin, { roughness: .6 }), shoe = GFX.mat(o.shoe || '#2a2623', { roughness: .45 }), hairM = HUM.hairMat(o.hair);
   const coatHex = '#f4f5f7', topHex = o.coat ? coatHex : o.top, skirt = o.skirt && female;
   const root = new THREE.Group(), body = new THREE.Group(); body.scale.setScalar(sc); root.add(body);
   const bones = []; const bone = (parent, x, y, z) => { const b = new THREE.Bone(); b.position.set(x, y, z); parent.add(b); bones.push(b); return b; };
@@ -42,8 +45,8 @@ HUM.make = function (o) {
     [SK(topHex, .85), SK(o.coat || skirt ? o.bottom : o.bottom, .85), SK(o.skin)]);
   /* lengan menyatu dengan siku */
   const sleeve = o.sleeve === 'long' || o.coat || o.hijab;
-  [[-1, aL], [1, aR]].forEach(([s, a]) => { const U = B(a.sh), E = B(a.el), cut = sleeve ? 0 : 1, x = s * .19;
-    skinned(HUM.tube([[1.425,.02,.02,C0,U,.2,0],[1.41,.05,.05,C0,U,.45,0],[1.37,.062,.06,C0,U,.75,0],[1.31,.052,.052,U,U,0,0],[1.23,.047,.047,U,U,0,0],[1.228,.043,.043,U,U,0,cut],[1.15,.039,.04,U,U,0,cut],
+  [[-1, aL], [1, aR]].forEach(([s, a]) => { const U = B(a.sh), E = B(a.el), cut = sleeve ? 0 : 1, x = s * .187;
+    skinned(HUM.tube([[1.418,.012,.012,C0,U,.2,0],[1.408,.032,.034,C0,U,.35,0],[1.39,.045,.047,C0,U,.55,0],[1.355,.052,.053,C0,U,.75,0],[1.31,.05,.05,U,U,0,0],[1.23,.047,.047,U,U,0,0],[1.228,.043,.043,U,U,0,cut],[1.15,.039,.04,U,U,0,cut],
       [1.11,.036,.037,U,E,.2,cut],[1.09,.035,.036,U,E,.5,cut],[1.07,.036,.036,U,E,.8,cut],[1.01,.039,.036,E,E,0,cut],[.92,.031,.028,E,E,0,cut],[.845,.026,.02,E,E,0,cut],[.83,.001,.001,E,E,0,cut]], x, 0, 14), [SK(topHex, .85), SK(o.skin)]); });
   /* kaki menyatu dengan lutut */
   [[-1, lL], [1, lR]].forEach(([s, l]) => { const T = B(l.hp), K = B(l.kn), sm = skirt ? 1 : 0;
@@ -55,22 +58,24 @@ HUM.make = function (o) {
   [lL, lR].forEach(l => { const u = GFX.mesh(GFX.rbox(.094, .062, .205, .03), shoe, 0, -.038, .042); l.an.add(u); l.an.add(GFX.mesh(GFX.rbox(.1, .022, .215, .01), GFX.mat('#d8d2c8', { roughness: .8 }), 0, -.074, .042)); });
   /* tangan berjari */
   [[-1, aL], [1, aR]].forEach(([s, a]) => { const hm = o.gloves ? GFX.mat('#6cc3e0', { roughness: .5 }) : skin, hand = new THREE.Group(); hand.position.y = -.265; a.el.add(hand);
-    hand.add(GFX.mesh(GFX.rbox(.026, .06, .055, .012), hm, 0, -.028, 0, { noCast: 1 }));
-    for (let i = 0; i < 4; i++) { const f = GFX.mesh(GFX.limb(i === 1 || i === 2 ? .056 : .046, .0085, .007, 6), hm, 0, -.055, -.02 + i * .0135, { noCast: 1 }); f.rotation.z = -s * .22; hand.add(f); }
-    const th = GFX.mesh(GFX.limb(.046, .011, .008, 6), hm, -s * .012, -.012, .028, { noCast: 1 }); th.rotation.set(-.55, 0, -s * .3); hand.add(th); });
+    const wr = GFX.mesh(GFX.sph(.02, 14, 10), hm, 0, -.006, 0, { noCast: 1 }); wr.scale.set(.8, 1.25, 1); hand.add(wr);
+    const pm = GFX.mesh(GFX.sph(.03, 18, 14), hm, 0, -.033, 0, { noCast: 1 }); pm.scale.set(.48, 1.15, .94); hand.add(pm);
+    for (let i = 0; i < 4; i++) { const z = -.0195 + i * .013, f = GFX.mesh(GFX.limb(i === 1 || i === 2 ? .05 : .041, .0075, .006, 10), hm, 0, -.055, z, { noCast: 1 }); f.rotation.z = -s * .2; hand.add(f); }
+    const th = GFX.mesh(GFX.limb(.042, .01, .007, 10), hm, -s * .006, -.022, .022, { noCast: 1 }); th.rotation.set(-.5, 0, -s * .25); hand.add(th); });
   /* ---- kepala ---- */
   const face = new THREE.Group(); face.scale.setScalar(o.headScale || 1.1); head.add(face);
   const add = (g, m, x, y, z) => { const q = GFX.mesh(g, m, x, y, z, { noCast: 1 }); face.add(q); return q; };
-  const hm = GFX.mesh(HUM.headGeo(female), skin, 0, .12, 0); face.add(hm);
+  const hm = GFX.mesh(HUM.head(female, o.skin), HUM.headMat(), 0, .12, 0); face.add(hm);
   const eyeM = GFX.mat('#24150f', { roughness: .15 }), wM = GFX.mat('#f4efe9', { roughness: .3 }), lipM = GFX.mat(female ? '#b9554c' : GFX.lerpHex(o.skin, '#8a3b30', .4), { roughness: .4 }), shade = GFX.mat(GFX.lerpHex(o.skin, '#6a2f22', .18), { roughness: .65 }), eyes = [];
-  [-1, 1].forEach(s => { const wq = add(GFX.sph(.015, 12, 10), wM, s * .037, .132, .087); wq.scale.set(1.15, .7, .55);
-    const iris = new THREE.Group(); iris.position.set(s * .037, .132, .0945); iris.add(GFX.mesh(GFX.sph(.0078, 10, 8), eyeM, 0, 0, 0, { noCast: 1 })); iris.add(GFX.mesh(GFX.sph(.0024, 6, 5), wM, .003, .003, .0072, { noCast: 1 })); face.add(iris); eyes.push(wq, iris);
-    const lid = add(GFX.sph(.018, 12, 8), shade, s * .037, .1425, .083); lid.scale.set(1.15, .32, .6);
-    const eb = add(GFX.sph(.02, 10, 6), GFX.mat(o.hair, { roughness: .8 }), s * .039, .162, .092); eb.scale.set(1.15, female ? .14 : .2, .25); eb.rotation.z = -s * .1;
-    const ear = add(GFX.sph(.022, 10, 8), skin, s * .102, .118, -.006); ear.scale.set(.42, 1.15, .72);
-    add(GFX.sph(.0085, 8, 6), shade, s * .011, .096, .1); });
-  const br = add(GFX.cyl(.0065, .012, .05, 8), skin, 0, .118, .101); br.rotation.x = -.22; add(GFX.sph(.0135, 12, 10), skin, 0, .096, .106);
-  const mouth = add(GFX.sph(.022, 14, 10), lipM, 0, .063, .092); mouth.scale.set(1.05, .22, .42);
+  const irisM = GFX.mat('#5a3620', { roughness: .12 }), lash = GFX.mat('#1d130f', { roughness: .7 });
+  [-1, 1].forEach(s => { const wq = add(GFX.sph(.0135, 20, 14), wM, s * .037, .132, .087); wq.scale.set(1.12, .68, .55);
+    const iris = new THREE.Group(); iris.position.set(s * .037, .132, .0942); const ir = GFX.mesh(GFX.sph(.0068, 18, 12), irisM, 0, 0, 0, { noCast: 1 }); ir.scale.z = .5; iris.add(ir); iris.add(GFX.mesh(GFX.sph(.0033, 12, 8), eyeM, 0, 0, .0022, { noCast: 1 })); iris.add(GFX.mesh(GFX.sph(.0014, 8, 6), wM, .0022, .0022, .0052, { noCast: 1 })); face.add(iris); eyes.push(wq, iris);
+    const lid = add(new THREE.TorusGeometry(.0148, .0026, 8, 20, Math.PI * .86), skin, s * .037, .1305, .0935); lid.rotation.z = Math.PI * .07; lid.scale.y = .72;
+    const ls = add(new THREE.TorusGeometry(.0142, female ? .0013 : .0008, 6, 20, Math.PI * .84), lash, s * .037, .1308, .0955); ls.rotation.z = Math.PI * .08; ls.scale.y = .68;
+    const eb = add(new THREE.TorusGeometry(.027, female ? .0022 : .0032, 6, 18, Math.PI * .34), HUM.hairMat(o.hair), s * .039, .133, .1045); eb.rotation.z = Math.PI * .33 - s * .08; eb.scale.z = .5;
+    const ear = add(new THREE.TorusGeometry(.015, .0075, 10, 20), skin, s * .1005, .118, -.004); ear.rotation.y = Math.PI / 2; ear.scale.set(.85, 1.3, .8); add(GFX.sph(.012, 12, 8), shade, s * .0985, .118, -.004).scale.set(.35, 1.2, .8);
+    add(GFX.sph(.0028, 8, 6), shade, s * .0065, .0915, .1125); });
+  const mouth = add(new THREE.SphereGeometry(.015, 18, 10), lipM, 0, .0625, .0935); mouth.scale.set(1.05, .22, .3);
   if (o.beard) { const bd = add(GFX.sph(.062, 16, 12), GFX.mat(o.hair, { roughness: .9 }), 0, .035, .045); bd.scale.set(1.05, .55, .9); const ms = add(GFX.sph(.022, 10, 8), GFX.mat(o.hair, { roughness: .9 }), 0, .077, .097); ms.scale.set(1.5, .3, .4); }
   /* rambut / kerudung */
   const hs = o.hs || 'short';
@@ -78,12 +83,12 @@ HUM.make = function (o) {
     const dome = add(new THREE.SphereGeometry(.121, 30, 20, Math.PI / 2 + .82, Math.PI * 2 - 1.64), hj, 0, .128, -.006); dome.scale.set(1, 1.2, 1.1);
     const brow = add(new THREE.TorusGeometry(.094, .013, 8, 30, Math.PI), hj, 0, .168, .048); brow.rotation.x = -.35;
     const cape = add(GFX.lathe([[.19,-.17],[.205,-.11],[.165,-.02],[.1,.045],[.078,.08]], 28), hj, 0, -.035, -.008); cape.scale.set(1.05, 1, .74); }
-  else if (hs !== 'bald') { const cap = add(new THREE.SphereGeometry(.112, 30, 18, 0, Math.PI * 2, 0, Math.PI * .5), hairM, 0, .137, -.006); cap.scale.set(1, 1.13, 1.08); cap.rotation.x = -.42;
-    const back = add(new THREE.SphereGeometry(.108, 24, 16, Math.PI, Math.PI, Math.PI * .3, Math.PI * .42), hairM, 0, .132, -.006); back.scale.set(1.01, 1.1, 1.06);
+  else if (hs !== 'bald') { const cap = add(HUM.strands(new THREE.SphereGeometry(.113, 64, 30, 0, Math.PI * 2, 0, Math.PI * .5), .025), hairM, 0, .137, -.006); cap.scale.set(1, 1.13, 1.08); cap.rotation.x = -.42;
+    const back = add(HUM.strands(new THREE.SphereGeometry(.109, 48, 22, Math.PI, Math.PI, Math.PI * .3, Math.PI * .42), .025), hairM, 0, .132, -.006); back.scale.set(1.01, 1.1, 1.06);
     if (!female) [-1, 1].forEach(s => { const sb = add(GFX.sph(.02, 8, 6), hairM, s * .094, .15, .035); sb.scale.set(.35, 1.2, .9); });
-    if (female && hs === 'short') { const bk = add(GFX.sph(.1, 20, 14), hairM, 0, .075, -.035); bk.scale.set(1.14, 1.0, .82); }
-    if (hs === 'long') { const bk = add(GFX.lathe([[.001,-.2],[.085,-.18],[.112,-.08],[.112,.04],[.08,.1]], 24), hairM, 0, .08, -.035); bk.scale.set(1.05, 1, .68); }
-    if (hs === 'bun') add(GFX.sph(.052, 16, 12), hairM, 0, .19, -.105);
+    if (female && hs === 'short') { const bk = add(HUM.strands(new THREE.SphereGeometry(.1, 48, 28), .04), hairM, 0, .075, -.035); bk.scale.set(1.14, 1.0, .82); }
+    if (hs === 'long') { const bk = add(HUM.strands(GFX.lathe([[.001,-.205],[.06,-.2],[.09,-.175],[.108,-.12],[.114,-.05],[.112,.03],[.1,.07],[.075,.1]], 56), .045), hairM, 0, .08, -.035); bk.scale.set(1.05, 1, .68); }
+    if (hs === 'bun') add(HUM.strands(new THREE.SphereGeometry(.052, 32, 22), .06), hairM, 0, .19, -.105);
     if (hs === 'peci') { const pc = add(GFX.cyl(.09, .103, .072, 24), GFX.mat('#17130f', { roughness: .8 }), 0, .228, -.004); pc.rotation.x = -.08; } }
   if (o.nurseCap) { const nc = add(GFX.rbox(.14, .035, .1, .012), GFX.mat('#ffffff', { roughness: .7 }), 0, .245, .012); nc.rotation.x = -.15; add(GFX.box(.03, .012, .004), GFX.mat('#dd3333'), 0, .246, .064); }
   if (o.glasses) { const gm = GFX.mat('#222222', { roughness: .3, metalness: .6 }); [-1, 1].forEach(s => add(new THREE.TorusGeometry(.024, .003, 6, 20), gm, s * .037, .132, .104)); add(GFX.box(.028, .003, .003), gm, 0, .136, .106); }
@@ -95,7 +100,7 @@ HUM.make = function (o) {
   if (o.steth) { const sm = GFX.mat('#2b2f36', { roughness: .4, metalness: .3 }); [-1, 1].forEach(s => { const t = dress(GFX.cyl(.006, .006, .19, 8), sm, s * .05, .3, .122); t.rotation.z = s * .22; });
     const cp = dress(GFX.cyl(.021, .021, .012, 16), GFX.mat('#b7bcc4', { roughness: .25, metalness: .8 }), -.028, .2, .122); cp.rotation.x = Math.PI / 2; }
   if (o.lencana) { dress(GFX.box(.05, .03, .01), GFX.mat('#f2c14e', { roughness: .3, metalness: .7 }), -.08, .3, .112); }
-  root.updateMatrixWorld(true); const skel = new THREE.Skeleton(bones); meshes.forEach(m => m.bind(skel));
+  root.updateMatrixWorld(true); const skel = new THREE.Skeleton(bones); face.traverse(m => { if (m.isMesh && !Object.values(GFX.geo).includes(m.geometry)) m.geometry.userData.own = 1; }); meshes.forEach(m => m.bind(skel));
   return { root, body, pelvis, chest, head, eyes, mouth, aL, aR, lL, lR, sc, skel, ph: 0, cur: {}, o, bob: 0, blink: Math.random() * 4, talk: 0, nod: 0, sym: null, limp: false, amp: 0, clk: Math.random() * 20 };
 };
 
@@ -124,6 +129,8 @@ HUM.anim = function (H, dt, st) {
   if (act === 'exam') { P.cx += .22; P.ar = -1.15 + sin(t * 3) * .14; P.er = -.65 + sin(t * 4.2) * .12; P.al = -.7; P.el = -1.25; P.hx = .2; P.hy = sin(t * 1.3) * .12; }
   else if (act === 'write') { P.cx += .12; P.ar = -.72 + sin(t * 11) * .025; P.er = -1.2; P.yr = -.35 + sin(t * 7) * .07; P.al = -.6; P.el = -1.15; P.yl = .5; P.hx = .32 + (sin(t * 1.1) > .7 ? -.28 : 0); }
   else if (act === 'talk' || H.talk > 0) { P.ar = -.55 + sin(t * 3.1) * .22; P.er = -1.15 + sin(t * 4.3) * .3; P.yr = -.2 + sin(t * 2.2) * .25; P.al = -.3 + sin(t * 2.4 + 1) * .12; P.el = -.8 + sin(t * 3.3) * .2; P.hx = sin(t * 5) * .05; P.hz = sin(t * 1.7) * .09; }
+  else if (act === 'mop') { const g = sin(t * 5); P.cx += .26; P.hx += .2; P.ar = -.75 + g * .22; P.er = -.55; P.al = -.55 + g * .22; P.el = -1.0; P.yr = -.35 + g * .25; P.yl = .45 + g * .25; P.cy += g * .14; }
+  else if (act === 'eat') { const u = Math.max(0, sin(t * 3.2)); P.ar = -.6 - u * .35; P.er = -1.2 - u * 1.1; P.yr = -.3 - u * .2; P.al = -.55; P.el = -1.25; P.hx = .22 - u * .1; }
   else if (act === 'wave') { P.ar = -2.7; P.er = -.6 + sin(t * 9) * .6; P.zr = .3; }
   if (H.nod > 0) P.hx += Math.max(0, sin(H.nod * 9)) * .2;
   /* gestur sesuai keluhan; l = tangan kiri, r = tangan kanan */

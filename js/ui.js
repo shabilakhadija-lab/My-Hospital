@@ -13,7 +13,7 @@ UI.hud = function () { const s = G.s; if (!s) return; $('money').textContent = D
   document.querySelectorAll('.spd button').forEach(b => b.classList.toggle('on', +b.dataset.spd === G.speed)); };
 UI.sheet = function (html, lvl) { $('sheet').innerHTML = html; $('sheetwrap').classList.remove('hidden'); G.modal = lvl || 2; };
 UI.close = function () { $('sheetwrap').classList.add('hidden'); G.modal = 0; UI.cons = null; UI.hud(); };
-const shell = (title, sub, body, foot, ic) => `<div class="sh-h">${ic ? '<span class="av">' + ic + '</span>' : ''}<div><h2>${title}</h2>${sub ? '<small>' + sub + '</small>' : ''}</div><button class="x" data-act="close">✕</button></div><div class="sh-b">${body}</div>${foot ? '<div class="sh-f">' + foot + '</div>' : ''}`;
+const shell = (title, sub, body, foot, ic, noX) => `<div class="sh-h">${ic ? '<span class="av">' + ic + '</span>' : ''}<div><h2>${title}</h2>${sub ? '<small>' + sub + '</small>' : ''}</div>${noX ? '' : '<button class="x" data-act="close">✕</button>'}</div><div class="sh-b">${body}</div>${foot ? '<div class="sh-f">' + foot + '</div>' : ''}`;
 
 /* ============ KONSULTASI ============ */
 UI.openConsult = function (p) { const c = p.cs, dxOpt = D.shuffle([c.dx].concat(c.diff));
@@ -66,14 +66,14 @@ UI.done = function () { const r = UI._res; UI._res = null; $('sheetwrap').classL
 /* ============ SUMMARY HARI ============ */
 UI.summary = function (sm) { const row = (a, b, cls) => `<div class="sumrow"><span>${a}</span><b class="${cls || ''}">${b}</b></div>`;
   const body = row('Pasien dilayani', sm.pat) + row('Diagnosis tepat', sm.ok + ' / ' + sm.pat) + row('Pasien kecewa pergi', sm.angry, sm.angry ? 'b' : '') + row('Pendapatan', D.rp(sm.income), 'g') + row('Gaji staf', '-' + D.rp(sm.sal), 'b') + row('Sewa & listrik', '-' + D.rp(sm.rent), 'b') + row('Laba hari ini', D.rp(sm.profit), sm.profit >= 0 ? 'g' : 'b') + row('Kas sekarang', D.rp(G.s.money)) + '<div class="tip">Gunakan laba untuk membeli alat, memperluas klinik, atau merekrut staf agar bisa menolong lebih banyak pasien.</div>';
-  UI.sheet(shell('Ringkasan Hari ' + G.s.day, 'Klinik tutup', body, '<button class="btn" data-act="gobuild">🏗️ Desain</button><button class="btn p" data-act="next">Hari berikutnya ▶</button>', '🌇'), 2); G.sfx('level'); UI.hud(); };
+  UI.sheet(shell('Ringkasan Hari ' + G.s.day, 'Klinik tutup', body, '<button class="btn" data-act="gobuild">🏗️ Desain</button><button class="btn p" data-act="next">Hari berikutnya ▶</button>', '🌇', true), 2); G.sfx('level'); UI.hud(); };
 
 /* ============ PANEL STAF ============ */
 UI.staffPanel = function () { const s = G.s, role = UI.srole = UI.srole || 'resepsionis', R = D.ROLES;
   const hired = G.staff.length ? G.staff.map(e => `<div class="item"><span class="av" style="font-size:26px">${R[e.role].ic}</span><span class="t"><b>${esc(e.name)}</b><small>${R[e.role].n} · keahlian ${'★'.repeat(e.rec.skill)}${'☆'.repeat(5 - e.rec.skill)} · ${D.rp(e.rec.sal)}/hari</small></span><button class="btn" data-act="train" data-id="${e.rec.uid}" ${e.rec.skill >= 5 ? 'disabled' : ''}>Latih ${D.rp(e.rec.skill * 1000000)}</button><button class="btn r" data-act="fire" data-id="${e.rec.uid}">Pecat</button></div>`).join('') : '<div class="note">Belum ada staf. Rekrut di bawah.</div>';
   const need = R[role].eq && !G.count(R[role].eq) ? 'Butuh ' + D.ITEMS[R[role].eq].n + ' dulu (Mode Desain).' : '';
-  const cands = G.candidates(role).map((c, i) => `<div class="item"><span class="av" style="font-size:26px">${c.g === 'f' ? (c.hijab ? '🧕' : '👩') : '👨'}</span><span class="t"><b>${esc(c.name)}</b><small>keahlian ${'★'.repeat(c.skill)}${'☆'.repeat(5 - c.skill)} · ${D.rp(c.sal)}/hari</small></span><button class="btn p" data-act="hire" data-id="${i}" ${need ? 'disabled' : ''}>Rekrut</button></div>`).join('');
-  const body = '<div class="h3">Staf Anda</div><div class="list">' + hired + '</div><div class="h3">Rekrut</div><div class="cats" style="margin-bottom:8px">' + Object.keys(R).map(k => `<button class="chip ${k === role ? 'on' : ''}" data-act="srole" data-id="${k}">${R[k].ic} ${R[k].n}</button>`).join('') + `</div><div class="note">${R[role].desc} ${need ? '<b style="color:#e5484d">' + need + '</b>' : ''}</div><div class="list">${cands}</div>`;
+  const have = G.staff.filter(e => e.role === role).length, max = G.maxStaff(role), full = !need && have >= max; const cands = G.candidates(role).map((c, i) => `<div class="item"><span class="av" style="font-size:26px">${c.g === 'f' ? (c.hijab ? '🧕' : '👩') : '👨'}</span><span class="t"><b>${esc(c.name)}</b><small>keahlian ${'★'.repeat(c.skill)}${'☆'.repeat(5 - c.skill)} · ${D.rp(c.sal)}/hari</small></span><button class="btn p" data-act="hire" data-id="${i}" ${need || full ? 'disabled' : ''}>Rekrut</button></div>`).join('');
+  const body = '<div class="h3">Staf Anda</div><div class="list">' + hired + '</div><div class="h3">Rekrut</div><div class="cats" style="margin-bottom:8px">' + Object.keys(R).map(k => `<button class="chip ${k === role ? 'on' : ''}" data-act="srole" data-id="${k}">${R[k].ic} ${R[k].n}</button>`).join('') + `</div><div class="note">${R[role].desc} <b>Terisi ${have}/${max}.</b> ${full ? '<b style="color:#b5301d">' + G.fullMsg(role) + '</b>' : ''} ${need ? '<b style="color:#e5484d">' + need + '</b>' : ''}</div><div class="list">${cands}</div>`;
   UI.sheet(shell('Staf Klinik', 'Kas: ' + D.rp(s.money), body, '', '👥'), 2); };
 UI.expandPanel = function () { const s = G.s, nx = D.PLOTS[s.plotLevel + 1], cur = D.PLOTS[s.plotLevel]; let body = `<div class="note">Ukuran sekarang: ${cur.x1 - cur.x0 + 1} × ${cur.z1 - cur.z0 + 1} meter (Level ${s.plotLevel + 1}/${D.PLOTS.length}).</div>`;
   if (nx) { const ok = G.stars() >= nx.stars && s.money >= nx.cost; body += `<div class="item on"><span class="t"><b>Perluas ke Level ${s.plotLevel + 2}</b><small>${nx.x1 - nx.x0 + 1} × ${nx.z1 - nx.z0 + 1} meter · butuh ${nx.stars}⭐ · ${D.rp(nx.cost)}</small></span></div><div class="note">Ruang baru bisa diisi alat, kamar periksa, dan ruang tunggu sesuka Anda. Kasus yang lebih berat juga mulai berdatangan seiring reputasi.</div>`;
@@ -95,7 +95,8 @@ UI.howto = function () { const body = `<div class="list"><div class="item"><span
 /* ============ MODE DESAIN ============ */
 UI.ghostMats = { ok: new THREE.MeshBasicMaterial({ color: 0x3cc47c, transparent: true, opacity: .55, depthWrite: false }), bad: new THREE.MeshBasicMaterial({ color: 0xe5484d, transparent: true, opacity: .55, depthWrite: false }) };
 UI.enterBuild = function () { G.build = true; UI.bp.sel = null; UI.bp.id = null; ['bar', 'mission', 'camctl', 'joy', 'queue', 'left'].forEach(i => $(i).classList.add('hidden')); $('buildbar').classList.remove('hidden'); UI.renderBuild(); };
-UI.exitBuild = function () { G.build = false; UI.clearGhost(); UI.clearSel(); $('buildbar').classList.add('hidden'); ['bar', 'camctl', 'joy', 'queue', 'left'].forEach(i => $(i).classList.remove('hidden')); UI.hud(); G.save(); };
+UI.abortMove = function () { if (UI.bp.moving) UI.cancelPlace(); };
+UI.exitBuild = function () { UI.abortMove(); G.build = false; UI.bp.id = null; G.repath(); UI.clearGhost(); UI.clearSel(); $('buildbar').classList.add('hidden'); ['bar', 'camctl', 'joy', 'queue', 'left'].forEach(i => $(i).classList.remove('hidden')); UI.hud(); G.save(); if (G.phase === 'summary' && G.lastSummary) UI.summary(G.lastSummary); };
 UI.clearGhost = function () { if (UI.ghost) { W.scene.remove(UI.ghost); UI.ghost = null; } };
 UI.clearSel = function () { if (UI.selM) { W.scene.remove(UI.selM); UI.selM = null; } UI.bp.sel = null; };
 UI.renderBuild = function () { const b = UI.bp, s = G.s; let h = `<div class="btabs">${[['item', '🪑 Barang'], ['floor', '🟫 Lantai'], ['wall', '🎨 Dinding']].map(t => `<button class="${b.tab === t[0] ? 'on' : ''}" data-act="btab" data-id="${t[0]}">${t[1]}</button>`).join('')}<small style="color:#6b7c86;font-size:11px">⏸ waktu berhenti</small><button class="x" data-act="bdone">Selesai</button></div>`;
@@ -125,9 +126,9 @@ UI.confirmPlace = function () { const b = UI.bp, def = D.ITEMS[b.id]; if (!b.ok)
   if (b.moving) { b.moving = false; b.orig = null; b.id = null; UI.clearGhost(); G.sfx('ok'); UI.hud(); UI.renderBuild(); return; }
   if (b.id === 'plant' || b.id === 'plant_big') G.event('buy_plant'); if (b.id === 'lab') G.event('buy_lab'); if (b.id === 'ekg') G.event('buy_ekg'); G.sfx('coin'); UI.hud(); UI.updateGhost(); };
 UI.buildAct = function (a, id) { const b = UI.bp;
-  if (a === 'btab') { b.tab = id; b.id = null; UI.clearGhost(); UI.clearSel(); UI.renderBuild(); }
+  if (a === 'btab') { UI.abortMove(); b.tab = id; b.id = null; UI.clearGhost(); UI.clearSel(); UI.renderBuild(); }
   else if (a === 'bcat') { b.cat = id; UI.renderBuild(); }
-  else if (a === 'bitem') { const d = D.ITEMS[id]; if (d.u > G.stars()) { UI.toast('Butuh reputasi ' + d.u + ' bintang'); return; } UI.clearSel(); b.id = id; b.r = 0; b.free = false; const c = W.cam; b.x = Math.floor(c.tx); b.z = Math.floor(c.tz); UI.renderBuild(); }
+  else if (a === 'bitem') { const d = D.ITEMS[id]; if (d.u > G.stars()) { UI.toast('Butuh reputasi ' + d.u + ' bintang'); return; } UI.abortMove(); UI.clearSel(); b.id = id; b.r = 0; b.free = false; const c = W.cam; b.x = Math.floor(c.tx); b.z = Math.floor(c.tz); UI.renderBuild(); }
   else if (a === 'brot') { b.r = (b.r + 1) % 4; UI.updateGhost(); }
   else if (a === 'bok') UI.confirmPlace();
   else if (a === 'bcancel') { UI.cancelPlace(); }
@@ -175,4 +176,5 @@ UI.act = function (a, id) {
 UI.pickEnt = function (x, y) { let best = null, bd = 46; G.pats.concat(G.staff).forEach(e => { if (e.state === 'leave') return; const p = W.toScreen(e.x, e.h.sc * (e.pose === 'sit' ? .8 : 1.0), e.z); const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = e; } }); return best; };
 UI.tap = function (x, y) { if (!G.s) return; if (G.build) return UI.buildTap(x, y); if (G.modal) return;
   const e = UI.pickEnt(x, y); if (e) { if (e.kind === 'pat' && ['atReg', 'waitDoc', 'atStation', 'atPharm'].includes(e.state)) { G.onBubble(e); return; } if (e.kind === 'pat') UI.toast(`${e.name}, ${e.age} th: ${e.cs.cc}`); else UI.toast(`${e.name} · ${D.ROLES[e.role].n}`); return; }
-  const p = W.groundAt(x, y); if (!p) return; const d = G.doc; G.cancelWalk(); d.task = null; G.goto(d, p.x, p.z, null, 'stand'); G.sfx('click'); };
+  const p = W.groundAt(x, y); if (!p) return; const d = G.doc; let tx = p.x, tz = p.z; if (!W.walk(Math.floor(tx), Math.floor(tz))) { const c = W.nearestWalk(Math.floor(tx), Math.floor(tz), 2); if (!c) return UI.toast('Tidak bisa ke sana'); tx = c[0] + .5; tz = c[1] + .5; }
+  if (!W.path(Math.floor(d.x), Math.floor(d.z), Math.floor(tx), Math.floor(tz))) return UI.toast('Jalan ke sana terhalang'); G.cancelWalk(); d.task = null; G.goto(d, tx, tz, null, 'stand'); G.sfx('click'); };

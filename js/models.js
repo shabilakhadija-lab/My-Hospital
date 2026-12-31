@@ -11,6 +11,10 @@ const PM = {
   pot: GFX.mat('#e8e3da', { roughness: .4 }), soil: GFX.mat('#3a2a20', { roughness: 1 }), navy: GFX.mat('#26405e', { roughness: .5 }),
   rubber: GFX.mat('#222', { roughness: .9 })
 };
+{ const serat = (base, line) => GFX.tex(GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const y = Math.random() * h; g.strokeStyle = line + (.08 + Math.random() * .2) + ')'; g.lineWidth = .5 + Math.random() * 2; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + Math.random() * 8 - 4, w * .7, y + Math.random() * 8 - 4, w, y); g.stroke(); } }), 1.2, 1.2);
+  PM.wood.map = serat('#ffffff', 'rgba(70,35,10,'); PM.woodD.map = serat('#ffffff', 'rgba(20,8,0,');
+  const kain = GFX.tex(GFX.canvas(128, 128, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); GFX.noise(g, w, h, 2600, .45, true); GFX.noise(g, w, h, 2600, .45, false); }), 3, 3, false);
+  [PM.leather, PM.teal].forEach(m => { m.bumpMap = kain; m.bumpScale = .004; }); }
 const mk = (g, geo, mat, x, y, z) => { const m = GFX.mesh(geo, mat, x, y, z); g.add(m); return m; };
 const rb = (g, w, h, d, r, mat, x, y, z) => mk(g, GFX.rbox(w, h, d, r), mat, x, y, z);
 const cy = (g, rt, rbm, h, mat, x, y, z, seg) => mk(g, GFX.cyl(rt, rbm, h, seg), mat, x, y, z);

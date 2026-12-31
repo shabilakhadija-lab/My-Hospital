@@ -162,3 +162,18 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 .sq.santai{background:linear-gradient(#a8978a,#7d6c61)}
 .sq.santai.on{background:linear-gradient(#35b8a8,#17877b)}
 #left{max-width:260px}
+
+/* joystick besar, agak ke atas & tidak di pojok */
+#joy{width:158px;height:158px;left:calc(env(safe-area-inset-left,0px) + 46px);bottom:calc(var(--sab) + 86px);border-width:4px;background:#ffffff55}
+#joy div{width:70px;height:70px}
+#queue{left:220px}
+@media (max-width:560px){#joy{width:142px;height:142px;left:30px;bottom:calc(var(--sab) + 96px)}#joy div{width:64px;height:64px}#queue{left:8px}}
+@media (max-height:520px){#joy{width:132px;height:132px;left:calc(env(safe-area-inset-left,0px) + 40px);bottom:calc(var(--sab) + 42px)}#joy div{width:58px;height:58px}#queue{left:190px}}
+.btabs .undo{margin-left:auto;background:var(--soft);white-space:nowrap}.btabs .undo~.x{margin-left:4px}
+.abar{flex-wrap:wrap}.abar .btn.nd{min-width:40px;min-height:40px;padding:6px 0}
+#buildbar{max-height:52vh;overflow-y:auto}
+.btn small{display:block;font-size:10px;font-weight:500}
+.btabs{flex-wrap:wrap}
+@media(max-width:560px){.btabs small{display:none}.btabs button{padding:6px 9px}}
+.item.mkn{flex-wrap:wrap}.item.mkn .t{flex:1 1 100%}.item.mkn .btn{flex:1}
+.btabs .undo~.x{margin-left:auto}

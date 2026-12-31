@@ -13,7 +13,7 @@ Game simulasi dokter 3D: kelola klinik, lakukan anamnesis dan pemeriksaan, diagn
 Isi medis hanya untuk belajar di dalam game; cek dosis dan pilihan obat ke pedoman terbaru.
 
 ## Main
-- Buka `klinik-sehat-3d.html` di browser (butuh internet untuk memuat Three.js), atau
+- Buka `klinik-sehat-3d.html` di browser (bisa diunduh lalu dibuka langsung), atau
 - Jalankan server lokal di folder ini: `python3 -m http.server` lalu buka `http://localhost:8000`.
 
 Progres tersimpan otomatis di browser (localStorage).

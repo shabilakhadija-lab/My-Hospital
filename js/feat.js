@@ -40,7 +40,7 @@ F.game = (kind, done) => { const el = $('mini'); el.classList.remove('hidden'); 
     el.querySelectorAll('[data-i]').forEach(b => b.onpointerdown = () => { if (b.disabled) return; b.disabled = true; if (want.includes(b.dataset.i)) { b.classList.add('ok'); G.sfx('ok'); if (++got === want.length) end(miss < 2); } else { b.classList.add('no'); G.sfx('err'); if (++miss >= 2) end(false); } }); } };
 
 /* ---------- apotek: pemain meracik sendiri ---------- */
-G.cmdDispense = function (p) { const ids = ((p.res && p.res.rxIds) || []).filter(i => !D.RX[i].proc); this.cancelWalk(); const d = this.doc, ps = this.slotsOf('staff').find(s => s.it.id === 'pharmacy'); d.task = { k: 'ph', p };
+G.cmdDispense = function (p) { const ids = ((p.res && p.res.rxIds) || []).filter(i => !D.RX[i].proc); this.cancelWalk(); const d = this.doc, ps = this.staffSpot(this.slotOf(p, 'pharmacy')); d.task = { k: 'ph', p };
   const fin = () => { d.task = null; if (p.state === 'atPharm') this.dispenseDone(p); };
   const act = () => { if (!(d.task && d.task.p === p && p.state === 'atPharm')) return; if (!ids.length) return this.work(d, 1.4, 'write', fin); F.game({ ids }, ok => { if (ok) { p.bill += 15000; if (p.res) p.res.total += 15000; p.pat = Math.min(100, p.pat + 15); UI.toast('✅ Resep tepat, bonus Rp 15 rb'); } else if (p.res) p.res.q = Math.max(0, p.res.q - .1); fin(); }); };
   if (ps) this.goto(d, ps.x, ps.z, act, 'stand', [ps.fx, ps.fz]); else this.goto(d, p.x, p.z + .8, act); };
@@ -93,7 +93,7 @@ F.event = () => { const s = G.s; const E = [
   ['📦 Sales obat datang', 'Paket borongan: semua stok +15.', ['Beli Rp 1,5 jt', () => { if (s.money < 1500000) return UI.toast('Uang kurang'); s.money -= 1500000; for (const k in s.stok) s.stok[k] += 15; }], ['Lewati', () => {}]],
   ['🕵️ Inspeksi Dinas Kesehatan', 'Petugas memeriksa kebersihan dan stok obat.', ['Terima inspeksi', () => { const ok = F.dirt.length < 2 && Object.values(s.stok).every(n => n > 2); if (ok) { s.money += 750000; s.rep += 10; UI.toast('Lulus inspeksi! +Rp 750 rb'); } else { s.rep = Math.max(0, s.rep - 10); UI.toast('Kurang rapi / stok menipis. Reputasi −10'); } }], ['Minta jadwal ulang (−5 reputasi)', () => { s.rep = Math.max(0, s.rep - 5); }]],
   ['⚡ Pemadaman listrik', 'PLN memadamkan listrik pagi ini.', ['Sewa genset Rp 250 rb', () => { s.money -= 250000; }], ['Tetap buka (pasien lebih cepat kesal)', () => { F.blackout = 1; }]]];
-  const e = D.pick(E); F.ev = e; UI.sheet(shell(e[0], 'Kejadian hari ini', `<div class="res">${e[1]}</div><div class="list"><button class="item" data-act="ev" data-id="2"><span class="t"><b>${e[2][0]}</b></span></button><button class="item" data-act="ev" data-id="3"><span class="t"><b>${e[3][0]}</b></span></button></div>`, ''), 2); F.evOpen = true; };
+  const e = D.pick(E); F.ev = e; UI.sheet(shell(e[0], 'Kejadian hari ini', `<div class="res">${e[1]}</div><div class="list"><button class="item" data-act="ev" data-id="2"><span class="t"><b>${e[2][0]}</b></span></button><button class="item" data-act="ev" data-id="3"><span class="t"><b>${e[3][0]}</b></span></button></div>`, '', '', true), 2); F.evOpen = true; };
 
 /* ---------- kasus sulit & perilaku tubuh pasien ---------- */
 const pickBase = G.pickCase;
@@ -125,7 +125,9 @@ G.update = function (rdt) { const s = this.s; if (!s) return;
     if (d.task) { this.cancelWalk(); d.task = null; } d.work = null; d.act = null; d.pose = 'stand';
     const y = W.cam.yaw, dx = Math.cos(y) * j.x + Math.sin(y) * j.y, dz = -Math.sin(y) * j.x + Math.cos(y) * j.y, cx = Math.floor(d.x), cz = Math.floor(d.z);
     const go = (nx, nz) => { const gx = Math.floor(nx), gz = Math.floor(nz); if ((gx === cx && gz === cz) || (W.walk(gx, gz) && W.canMove(cx, cz, gx, gz))) { d.path = [[nx, nz]]; d.arr = {}; d.cb = null; return true; } return false; };
-    go(d.x + dx * .22, d.z + dz * .22) || go(d.x + dx * .22, d.z) || go(d.x, d.z + dz * .22); W.camT.tx = d.x; W.camT.tz = d.z; W.clampCam(); }
+    const z1 = W.plot.z1, mid = D.DOORX + .5, inside = W.inPlot(cx, cz), lewat = cx >= W.plot.x0 && cx <= W.plot.x1 && (inside ? dz > .4 && d.z > z1 - .2 : dz < -.4 && d.z < z1 + 2.2 && d.z > z1);
+    if (lewat && Math.abs(d.x - mid) < 2 && Math.abs(d.x - mid) > .3) go(d.x + Math.sign(mid - d.x) * .2, d.z) || go(d.x, d.z + dz * .22);
+    else go(d.x + dx * .22, d.z + dz * .22) || go(d.x + dx * .22, d.z) || go(d.x, d.z + dz * .22); W.camT.tx = d.x; W.camT.tz = d.z; W.clampCam(); }
   updBase.call(this, rdt);
   const dt = rdt * this.speed * (this.modal || this.build ? 0 : 1);
   if (dt > 0 && this.phase === 'open') { F.dirtT -= dt; if (F.dirtT <= 0) { F.dirtT = D.rnd(22, 40); if (F.dirt.length < 5) F.addDirt(); } const extra = dt * (F.dirt.length * .03 + (F.blackout ? .25 : 0)); this.pats.forEach(p => { if (p.state === 'waitDoc' || p.state === 'atReg') p.pat = Math.max(1, p.pat - extra); }); }
@@ -145,7 +147,7 @@ document.addEventListener('click', e => { if (!G.s) return; const q = e.target.c
   else if (k === 'speed') { G.speed = G.speed >= 3 ? 1 : G.speed + 1; UI.hud(); } else if (k === 'pause') { G.speed = G.speed ? 0 : 1; UI.hud(); }
   else if (k === 'cam') { F.camMode = (F.camMode + 1) % 3; const m = [['Standar', 17, .92], ['Drone', 30, 1.22], ['Dekat', 10, .7]][F.camMode]; W.camT.dist = m[1]; W.camT.pitch = m[2]; if (F.camMode === 2) { W.camT.tx = G.doc.x; W.camT.tz = G.doc.z; } $('caml').textContent = m[0]; W.clampCam(); } });
 const joy = document.getElementById('joy'), knob = joy.firstElementChild;
-const jm = e => { const r = joy.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } F.joy.x = x; F.joy.y = y; knob.style.transform = `translate(${x * 30}px,${y * 30}px)`; };
+const jm = e => { const r = joy.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } F.joy.x = x; F.joy.y = y; knob.style.transform = `translate(${x * r.width * .3}px,${y * r.height * .3}px)`; };
 joy.addEventListener('pointerdown', e => { joy.setPointerCapture(e.pointerId); F.joy.on = true; jm(e); }); joy.addEventListener('pointermove', e => F.joy.on && jm(e));
 const jend = () => { F.joy.on = false; knob.style.transform = ''; if (G.doc) G.doc.path = []; }; joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
 

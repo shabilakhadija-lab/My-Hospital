@@ -17,8 +17,8 @@ GFX.noise = (g, w, h, n, a, dark) => { for (let i = 0; i < n; i++) { const v = M
 
 /* ---- lantai (1 sel = 1 m) ---- */
 GFX.floorCanvas = {
-  keramik: (g, w, h) => { g.fillStyle = '#e4e8ea'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const v = 228 + Math.random() * 10; g.fillStyle = `rgb(${v - 4},${v},${v + 2})`; g.fillRect(i * w / 2 + 3, j * h / 2 + 3, w / 2 - 6, h / 2 - 6); }
+  keramik: (g, w, h) => { g.fillStyle = '#c9cfd2'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const v = 208 + Math.random() * 12; g.fillStyle = `rgb(${v - 4},${v},${v + 2})`; g.fillRect(i * w / 2 + 3, j * h / 2 + 3, w / 2 - 6, h / 2 - 6); }
     GFX.noise(g, w, h, 600, .12, true); GFX.noise(g, w, h, 300, .15, false); },
   kayu: (g, w, h) => { const n = 5, ph = h / n; for (let j = 0; j < n; j++) { const base = [[150,98,58],[165,110,66],[140,90,52],[158,104,62]][(j * 7 + 3) % 4];
       const off = (j * 0.37 % 1) * w; for (let s = 0; s < 2; s++) { const x0 = (off + s * w / 2) % w; const bw = w / 2;
@@ -69,7 +69,7 @@ GFX.blob = () => { if (GFX.blobTex) return GFX.blobTex; const c = GFX.canvas(64,
 GFX.rbox = (w, h, d, r) => { r = r === undefined ? .02 : r; r = Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3);
   const k = `rb${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}_${r}`; if (GFX.geo[k]) return GFX.geo[k];
   const s = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r; s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b); s.closePath();
-  const dp = Math.max(d - 2 * r, 1e-4); const g = new THREE.ExtrudeGeometry(s, { depth: dp, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 2, curveSegments: 1 });
+  const dp = Math.max(d - 2 * r, 1e-4); const g = new THREE.ExtrudeGeometry(s, { depth: dp, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 1 });
   g.translate(0, 0, -dp / 2); return GFX.geo[k] = g; };
 GFX.lathe = (pts, seg) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], .0001), p[1])), seg || 16);
 GFX.limb = (len, r0, r1, seg) => { const pts = [], hs = 4; for (let i = 0; i <= hs; i++) { const a = i / hs * Math.PI / 2; pts.push([r1 * Math.sin(a), -len + r1 - r1 * Math.cos(a)]); }

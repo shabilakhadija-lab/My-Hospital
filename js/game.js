@@ -23,7 +23,7 @@ G.begin = function (state, fresh) {
   this.s = state; W.plotLevel = state.plotLevel; W.floorMap = state.floorMap; W.setWallColor(state.wallColor); W.buildPlot();
   this.items.forEach(i => i.mesh && W.itemsGroup.remove(i.mesh)); this.items = []; this.pats.forEach(p => this.killEnt(p)); this.pats = []; this.staff.forEach(p => this.killEnt(p)); this.staff = []; if (this.doc) this.killEnt(this.doc);
   (fresh ? this.startItems() : state.items).forEach(i => this.addItem(i.id, i.x, i.z, i.r, true)); if (fresh) { state.floorMap = this.startFloors(); W.floorMap = state.floorMap; W.buildFloors(); }
-  this.refresh(); this.doc = this.mkEnt(HUM.player(state.player), 'doc'); this.place(this.doc, 3.5, 7.5); this.doc.name = 'dr. ' + state.player.name;
+  this.refresh(); state.staff.forEach(r => r.uid = this.uid++); if (state.ended) { state.ended = 0; state.day++; } this.doc = this.mkEnt(HUM.player(state.player), 'doc'); this.place(this.doc, 3.5, 7.5); this.doc.name = 'dr. ' + state.player.name;
   state.staff.forEach(r => this.spawnStaff(r, true)); this.phase = 'open'; this.dayT = 0; this.t = 0; this.speed = 1; this.queueReg = []; this.queuePh = [];
   if (fresh) state.clockStart = 1; this.scheduleDay(); this.clock = 8 + this.dayT / 30; W.setTime(this.clock);
   W.camT.tx = W.cam.tx = 6; W.camT.tz = W.cam.tz = 5; W.camT.dist = W.cam.dist = 17; };
@@ -57,8 +57,8 @@ G.canPlace = function (def, x, z, r, ignore) { const c = W.cellsOf(def, x, z, r)
   const m = def.flat ? this.occF : this.occ;
   for (const q of c.all) { const o = m[q[0] + ',' + q[1]]; if (o && o !== ignore && !(def.part === 'd' && o.def.part === 'w')) return { ok: false, why: 'Terhalang barang lain' }; if (!def.flat && this.occ[q[0] + ',' + q[1]] && this.occ[q[0] + ',' + q[1]] !== ignore && !(def.part === 'd' && this.occ[q[0] + ',' + q[1]].def.part === 'w')) return { ok: false, why: 'Terhalang' }; }
   if (!def.flat) for (const q of c.all) if (q[0] === D.DOORX && q[1] >= p.z1 - 1) return { ok: false, why: 'Jangan tutup pintu masuk' };
-  for (const s of def.slots || []) { if (s.k === 'staff') continue; const w = W.slotWorld(def, x, z, r, s), cx = Math.floor(w.x), cz = Math.floor(w.z); if (!W.inPlot(cx, cz)) return { ok: false, why: 'Ruang pasien di luar area' };
-    const o = this.occ[cx + ',' + cz]; if (o && o !== ignore && !(c.all.some(q => q[0] === cx && q[1] === cz))) return { ok: false, why: 'Tempat pasien terhalang' }; }
+  for (const s of def.slots || []) { const w = W.slotWorld(def, x, z, r, s), cx = Math.floor(w.x), cz = Math.floor(w.z); if (!W.inPlot(cx, cz)) return { ok: false, why: 'Sisakan ruang untuk pasien / petugas di sisi barang' };
+    const o = this.occ[cx + ',' + cz]; if (o && o !== ignore && !(c.all.some(q => q[0] === cx && q[1] === cz))) return { ok: false, why: 'Tempat berdiri pasien / petugas terhalang' }; }
   if (def.part === 'd') { const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(d => { const o = this.occ[(x + d[0]) + ',' + (z + d[1])]; return o && o.def.part; }); if (!nb.length && !c.all.some(q => { const o = this.occ[q[0] + ',' + q[1]]; return o && o.def.part === 'w'; })) return { ok: false, why: 'Pintu harus di dinding sekat' }; }
   return { ok: true }; };
 G.slotsOf = function (k) { const a = []; this.items.forEach(it => it.sl.forEach(s => { if (s.k === k) a.push(s); })); return a; };
@@ -67,7 +67,7 @@ G.slotsOf = function (k) { const a = []; this.items.forEach(it => it.sl.forEach(
 G.mkEnt = function (h, kind) { const e = { kind, h, x: 0, z: 0, path: [], mv: 0, face: 0, rot: 0, pose: 'stand', act: null, t: Math.random() * 9, speed: 1.55, cb: null, work: null, bub: null, seatH: .47, lie: null, id: this.uid++ };
   W.entGroup.add(h.root); if (kind !== 'doc') h.root.traverse(m => { if (m.isMesh) m.castShadow = W.quality > 0; });
   if (kind === 'doc') e.speed = 2.1; if (kind === 'staff') e.speed = 1.8; return e; };
-G.killEnt = function (e) { e.h.root.traverse(m => { if (m.isSkinnedMesh) m.geometry.dispose(); }); e.h.skel && e.h.skel.dispose(); if (e.bub && e.bub.parentNode) e.bub.parentNode.removeChild(e.bub); e.h.root.traverse(m => { if (m.isMesh && m.material && m.material.userData && m.material.userData.own) m.material.dispose(); }); W.entGroup.remove(e.h.root); e.dead = true; };
+G.killEnt = function (e) { e.h.root.traverse(m => { if (m.isSkinnedMesh || (m.isMesh && m.geometry.userData.own)) m.geometry.dispose(); }); e.h.skel && e.h.skel.dispose(); if (e.bub && e.bub.parentNode) e.bub.parentNode.removeChild(e.bub); e.h.root.traverse(m => { if (m.isMesh && m.material && m.material.userData && m.material.userData.own) m.material.dispose(); }); W.entGroup.remove(e.h.root); e.dead = true; };
 G.place = function (e, x, z) { e.x = x; e.z = z; e.path = []; e.h.root.position.set(x, 0, z); };
 G.goto = function (e, x, z, cb, pose, face, seatH) { e.work = null; e.act = null; e.cb = cb || null; e.arr = { pose: pose || 'stand', face: face, seatH: seatH }; if (e.pose !== 'stand') { e.pose = 'stand'; }
   const sx = Math.floor(e.x), sz = Math.floor(e.z), gx = Math.floor(x), gz = Math.floor(z); let p = W.path(sx, sz, gx, gz);
@@ -101,23 +101,35 @@ G.spawnPatient = function (opt) { opt = opt || {}; const cs = opt.cs || this.pic
   const e = this.mkEnt(HUM.patient(age, g), 'pat'); e.cs = cs; e.age = age; e.g = g; e.name = D.name(g); e.vip = !!opt.vip; e.emerg = !!cs.emerg || !!opt.emerg; e.pat = 100; e.state = 'enter'; e.vitals = false; e.bill = 0; e.speed = age > 60 ? 1.15 : age < 13 ? 1.4 : 1.55;
   const side = Math.random() < .5; this.place(e, side ? -8 : W.plot.x1 + 12, W.plot.z1 + 1.5 + Math.random()); this.pats.push(e);
   this.sendToReg(e); return e; };
-G.regSlot = function () { return this.slotsOf('pat').find(s => s.it.id === 'reg_desk'); };
-G.sendToReg = function (e) { const rs = this.regSlot(); if (!rs) { e.state = 'toWait'; this.goWait(e); return; }
-  if (!rs.occ) { rs.occ = e; e.state = 'toReg'; this.gotoSlot(e, rs, () => { e.state = 'atReg'; e.act = null; if (G.ui) G.ui.hint(); }); }
-  else { e.state = 'queueReg'; this.queueReg.push(e); this.gotoQueue(e, rs, this.queueReg.indexOf(e)); } };
-G.gotoQueue = function (e, s, i) { const x = s.x - s.fx * (1.2 + i * .85), z = s.z - s.fz * (1.2 + i * .85); const c = W.nearestWalk(Math.floor(x), Math.floor(z), 3) || [Math.floor(s.x), Math.floor(s.z)]; this.goto(e, c[0] + .5, c[1] + .5, null, 'stand', [s.fx, s.fz]); };
+/* slot pasien di meja pendaftaran / konter apotek (boleh lebih dari satu) */
+G.deskSlots = function (id) { return this.slotsOf('pat').filter(s => s.it.id === id); };
+G.slotOf = function (p, id) { return this.deskSlots(id).find(s => s.occ === p); };
+G.staffSpot = function (slot) { return slot && slot.it.sl.find(s => s.k === 'staff'); };
+G.freeSlot = function (e, id) { let best = null, bd = 1e9; this.deskSlots(id).forEach(s => { const d = Math.hypot(s.x - e.x, s.z - e.z); if (!s.occ && d < bd) { bd = d; best = s; } }); return best; };
+G.toSlot = function (e, s, going, at) { s.occ = e; e.state = going; this.gotoSlot(e, s, () => { e.state = at; e.act = null; if (G.ui) G.ui.hint(); }); };
+G.sendToReg = function (e) { if (!this.deskSlots('reg_desk').length) { this.goWait(e); return; }
+  const s = this.queueReg.length ? null : this.freeSlot(e, 'reg_desk');
+  if (s) this.toSlot(e, s, 'toReg', 'atReg'); else { e.state = 'queueReg'; this.queueReg.push(e); this.lineUp(this.queueReg, 'reg_desk'); } };
+G.gotoQueue = function (e, s, i) { const p = W.plot; let x = s.x - s.fx * (1.1 + i * .8), z = s.z - s.fz * (1.1 + i * .8);
+  if (z > p.z1 + .5) { x = s.x - 1 - i * .7; z = p.z1 + .5; } x = Math.max(p.x0 + .5, Math.min(p.x1 + .5, x)); z = Math.max(p.z0 + .5, z);
+  const c = W.nearestWalk(Math.floor(x), Math.floor(z), 3) || [Math.floor(s.x), Math.floor(s.z)]; this.goto(e, c[0] + .5, c[1] + .5, null, 'stand', [s.fx, s.fz]); };
+G.lineUp = function (q, id) { const d = this.deskSlots(id); if (d.length) q.forEach((x, i) => this.gotoQueue(x, d[i % d.length], Math.floor(i / d.length))); };
+/* isi meja yang kosong dari antrean; bila meja sudah tidak ada, pasien tidak dibiarkan menggantung */
+G.pump = function (q, id, going, at) { if (!q.length) return; const d = this.deskSlots(id);
+  if (!d.length) { q.splice(0).forEach(p => { if (p.dead) return; if (id === 'reg_desk') this.goWait(p); else this.payAndLeave(p); }); return; }
+  let moved = false; while (q.length) { const s = this.freeSlot(q[0], id); if (!s) break; const p = q.shift(); if (!p.dead) { this.toSlot(p, s, going, at); moved = true; } }
+  if (moved) this.lineUp(q, id); };
 G.goWait = function (e) { const seats = this.slotsOf('sit').filter(s => !s.occ); let best = null, bd = 1e9; seats.forEach(s => { const d = Math.hypot(s.x - e.x, s.z - e.z); if (d < bd) { bd = d; best = s; } });
   e.state = 'toWait'; if (best) { best.occ = e; e.seat = best; this.gotoSlot(e, best, () => { e.state = 'waitDoc'; if (G.ui) G.ui.hint(); }); }
   else { const p = W.plot; let c = null; for (let i = 0; i < 20 && !c; i++) { const x = D.ri(p.x0, Math.min(p.x1, 7)), z = D.ri(p.z0, p.z1 - 1); if (W.walk(x, z)) c = [x, z]; } c = c || [3, 7]; this.goto(e, c[0] + .5, c[1] + .5, () => { e.state = 'waitDoc'; }, 'stand'); } };
-G.registerDone = function (e) { const rs = this.regSlot(); if (rs && rs.occ === e) rs.occ = null; this.s.st.dayReg = (this.s.st.dayReg || 0) + 1; this.event('register'); this.sfx('ok'); this.goWait(e);
-  const q = this.queueReg.shift(); if (q && rs && !q.dead) { rs.occ = q; q.state = 'toReg'; this.gotoSlot(q, rs, () => { q.state = 'atReg'; }); this.queueReg.forEach((x, i) => this.gotoQueue(x, rs, i)); } };
+G.registerDone = function (e) { const rs = this.slotOf(e, 'reg_desk'); if (rs) rs.occ = null; this.s.st.dayReg = (this.s.st.dayReg || 0) + 1; this.event('register'); this.sfx('ok'); this.goWait(e); this.pump(this.queueReg, 'reg_desk', 'toReg', 'atReg'); };
 G.pickStation = function (p) { const cand = this.items.filter(i => (i.id === 'doc_desk' || i.id === 'exam_bed') && !i.busy); if (!cand.length) return null;
   const pref = p.cs.bed ? 'exam_bed' : 'doc_desk'; return cand.find(i => i.id === pref) || cand[0]; };
 G.releaseSeat = function (e) { if (e.seat) { e.seat.occ = null; e.seat = null; } };
 
 /* ---------- aksi dokter pemain ---------- */
 G.onBubble = function (e) { if (this.modal || this.build) return; if (e.kind === 'pat') { if (e.state === 'atReg') this.cmdRegister(e); else if (e.state === 'waitDoc' || e.state === 'atStation') this.cmdConsult(e); else if (e.state === 'atPharm') this.cmdDispense(e); } };
-G.cmdRegister = function (p) { this.cancelWalk(); const rs = this.regSlot(), d = this.doc; d.task = { k: 'reg', p }; const st = rs && rs.it.sl.find(s => s.k === 'staff'); const go = (x, z) => this.goto(d, x, z, () => { if (d.task && d.task.p === p && p.state === 'atReg') this.work(d, 1.3, 'write', () => { if (p.state === 'atReg') this.registerDone(p); d.task = null; }); }, 'stand', st ? [st.fx, st.fz] : null);
+G.cmdRegister = function (p) { this.cancelWalk(); const rs = this.slotOf(p, 'reg_desk'), d = this.doc; d.task = { k: 'reg', p }; const st = this.staffSpot(rs); const go = (x, z) => this.goto(d, x, z, () => { if (d.task && d.task.p === p && p.state === 'atReg') this.work(d, 1.3, 'write', () => { if (p.state === 'atReg') this.registerDone(p); d.task = null; }); }, 'stand', st ? [st.fx, st.fz] : null);
   st ? go(st.x, st.z) : go(p.x, p.z + .8); };
 G.work = function (e, dur, act, done) { e.work = { t: 0, dur, done }; e.act = act; };
 G.cancelWalk = function () { const d = this.doc, t = d.task; if (t && t.k === 'consult' && !t.p.inConsult) { const p = t.p; d.task = null; d.ready = false; if (p.ready) p.state = 'atStation'; else p.cancelled = true; } };
@@ -127,7 +139,7 @@ G.cmdConsult = function (p) { const d = this.doc; this.cancelWalk(); let st = p.
   st.busy = p; p.station = st; p.state = 'toStation'; p.cancelled = false; this.releaseSeat(p); d.task = { k: 'consult', p }; d.ready = false; p.ready = false;
   const ps = st.sl.find(s => s.k === 'pat'), ds = st.sl.find(s => s.k === 'doc'); p.bub && (p.bub.style.display = 'none');
   this.gotoSlot(p, ps, () => { p.ready = true; if (p.cancelled || !(d.task && d.task.p === p)) { p.state = 'atStation'; p.cancelled = false; } this.tryStart(p); }); this.gotoSlot(d, ds, () => { d.ready = true; this.tryStart(p); }); };
-G.tryStart = function (p) { const d = this.doc; if (p.ready && d.ready && d.task && d.task.p === p && !p.inConsult) { p.inConsult = true; p.state = 'consult'; this.ui.openConsult(p); } };
+G.tryStart = function (p) { const d = this.doc; if (!this.modal && !this.build && p.ready && d.ready && d.task && d.task.p === p && !p.inConsult) { p.inConsult = true; p.state = 'consult'; this.ui.openConsult(p); } };
 G.cmdDispense = function (p) { this.cancelWalk(); const d = this.doc, ps = this.slotsOf('staff').find(s => s.it.id === 'pharmacy'); d.task = { k: 'ph', p };
   const go = (x, z) => this.goto(d, x, z, () => { if (d.task && d.task.p === p && p.state === 'atPharm') this.work(d, 1.6, 'write', () => { if (p.state === 'atPharm') this.dispenseDone(p); d.task = null; }); }, 'stand', ps ? [ps.fx, ps.fz] : null);
   ps ? go(ps.x, ps.z) : go(p.x, p.z + .8); };
@@ -139,9 +151,9 @@ G.finishConsult = function (p, res, byDoc) { /* res: {q,dxOK,fee,tests,meds,ref,
   if (res.ref || (!res.meds && !this.slotsOf('pat').find(s => s.it.id === 'pharmacy'))) { this.goto(p, p.x, p.z, () => { rel(); this.payAndLeave(p); }); return; }
   const ph = this.slotsOf('pat').find(s => s.it.id === 'pharmacy'); if (!ph || !res.meds) { p.pose = 'stand'; rel(); this.payAndLeave(p); return; }
   p.pose = 'stand'; rel(); this.toPharm(p); };
-G.toPharm = function (p) { const ph = this.slotsOf('pat').find(s => s.it.id === 'pharmacy'); if (!ph.occ) { ph.occ = p; p.state = 'toPharm'; this.gotoSlot(p, ph, () => { p.state = 'atPharm'; }); } else { p.state = 'queuePh'; this.queuePh.push(p); this.gotoQueue(p, ph, this.queuePh.length - 1); } };
-G.dispenseDone = function (p) { const ph = this.slotsOf('pat').find(s => s.it.id === 'pharmacy'); if (ph && ph.occ === p) ph.occ = null; this.payAndLeave(p, true);
-  const q = this.queuePh.shift(); if (q && ph && !q.dead) { ph.occ = q; q.state = 'toPharm'; this.gotoSlot(q, ph, () => { q.state = 'atPharm'; }); this.queuePh.forEach((x, i) => this.gotoQueue(x, ph, i)); } };
+G.toPharm = function (p) { if (!this.deskSlots('pharmacy').length) { this.payAndLeave(p); return; }
+  const ph = this.queuePh.length ? null : this.freeSlot(p, 'pharmacy'); if (ph) this.toSlot(p, ph, 'toPharm', 'atPharm'); else { p.state = 'queuePh'; this.queuePh.push(p); this.lineUp(this.queuePh, 'pharmacy'); } };
+G.dispenseDone = function (p) { const ph = this.slotOf(p, 'pharmacy'); if (ph) ph.occ = null; this.payAndLeave(p, true); this.pump(this.queuePh, 'pharmacy', 'toPharm', 'atPharm'); };
 G.payAndLeave = function (p, atPh) { const s = this.s, r = p.res || { q: .5, total: 0 }; const sat = Math.max(0, Math.min(1, p.pat / 100 * .35 + r.q * .65)); let amt = r.total; if (p.vip) amt *= 2.5;
   s.money += amt; s.st.earned += amt; s.st.dayEarn += amt; s.st.dayPat++; s.st.seen++; if (r.dxOK) { s.st.ok++; s.st.dayOk++; } { const cb = (s.cases = s.cases || {}), k = cb[p.cs.id] = cb[p.cs.id] || { n: 0, ok: 0 }; k.n++; if (r.dxOK) k.ok++; }
   let rp = Math.round((sat - .45) * 14); if (r.dxOK) rp += 1; if (p.vip) rp += 2; s.rep = Math.max(0, s.rep + rp); const oldLvl = this.stars();
@@ -149,7 +161,7 @@ G.payAndLeave = function (p, atPh) { const s = this.s, r = p.res || { q: .5, tot
   this.sfx('coin'); this.event('consult'); this.event('stars', this.stars(), true); if (this.stars() > oldLvl && this.ui) this.ui.toast('🌟 Reputasi naik! Klinik jadi ' + this.stars() + ' bintang.'); this.leave(p, sat > .55 ? '😊' : sat > .35 ? '🙂' : '😐'); this.ui && this.ui.hud(); };
 G.leave = function (p, face) { p.state = 'leave'; this.releaseSeat(p); p.bub && (p.bub.style.display = 'none'); p.pose = 'stand'; this.float(face || '🙂', p.x, p.z, 'emo'); const right = Math.random() < .5; this.goto(p, W.path(Math.floor(p.x), Math.floor(p.z), D.DOORX, W.plot.z1) ? D.DOORX + .5 : p.x, W.plot.z1 + .5, () => { this.goto(p, right ? -9 : W.plot.x1 + 13, W.plot.z1 + 1.6, () => { this.pats = this.pats.filter(x => x !== p); this.killEnt(p); }); }); };
 G.angryLeave = function (p) { const s = this.s; s.rep = Math.max(0, s.rep - 6); s.st.angry++; s.st.dayAngry++; this.float('😡 −6 ⭐', p.x, p.z, 'bad'); this.sfx('bad');
-  [this.queueReg, this.queuePh].forEach(q => { const i = q.indexOf(p); if (i >= 0) q.splice(i, 1); }); const rs = this.regSlot(); if (rs && rs.occ === p) rs.occ = null; this.slotsOf('pat').forEach(s => { if (s.occ === p) s.occ = null; });
+  [this.queueReg, this.queuePh].forEach(q => { const i = q.indexOf(p); if (i >= 0) q.splice(i, 1); }); this.slotsOf('pat').forEach(s => { if (s.occ === p) s.occ = null; });
   if (p.station && p.station.busy === p) p.station.busy = null; p.run = 1.4; this.leave(p, '😡'); if (this.ui) this.ui.hud(); };
 
 /* ---------- XP & misi ---------- */
@@ -157,24 +169,34 @@ G.addXp = function (n) { const s = this.s; s.xp += n; while (s.xp >= 60 * s.lvl)
 G.event = function (name, v, absolute) { const s = this.s, m = D.MISSIONS[s.mi]; if (!m) return; if (m.ev !== name) return; if (absolute) s.mp[m.id] = v; else s.mp[m.id] = (s.mp[m.id] || 0) + 1;
   if ((s.mp[m.id] || 0) >= m.n) { s.money += m.r; s.mi++; this.sfx('level'); if (this.ui) { this.ui.toast('✅ Misi selesai! +' + D.rp(m.r)); this.ui.hud(); } } };
 
+G.checkMission = function () { const s = this.s, m = D.MISSIONS[s.mi]; if (!m) return; let v = null;
+  if (m.ev.startsWith('hire_')) v = s.staff.some(r => r.role === m.ev.slice(5)) ? m.n : null; else if (m.ev === 'buy_lab') v = this.count('lab') ? m.n : null; else if (m.ev === 'buy_ekg') v = this.count('ekg') ? m.n : null; else if (m.ev === 'expand') v = s.plotLevel + 1; else if (m.ev === 'stars') v = this.stars();
+  if (v !== null && v >= m.n) this.event(m.ev, v, true); };
+/* setelah mode desain: hitung ulang rute & keluarkan orang yang tertimpa perabot */
+G.repath = function () { this.pats.concat(this.staff, [this.doc]).forEach(e => { if (e.path.length) { const end = e.path[e.path.length - 1], p = W.path(Math.floor(e.x), Math.floor(e.z), Math.floor(end[0]), Math.floor(end[1])); if (p) { e.path = p.map(c => [c[0] + .5, c[1] + .5]); if (e.path.length > 1) e.path.shift(); e.path[e.path.length - 1] = end; } }
+  else if (e.pose === 'stand' && !W.walk(Math.floor(e.x), Math.floor(e.z))) { const c = W.nearestWalk(Math.floor(e.x), Math.floor(e.z), 6); if (c) { e.x = c[0] + .5; e.z = c[1] + .5; } } }); };
+
 /* ---------- staf ---------- */
 G.spawnStaff = function (r, silent) { const h = HUM.staff(r.role, r.g, r.hijab); const e = this.mkEnt(h, 'staff'); e.rec = r; e.role = r.role; e.name = r.name; this.place(e, D.DOORX + .5, W.plot.z1 + 1.6); e.state = 'idle'; this.staff.push(e); return e; };
 G.hire = function (role, cand) { const s = this.s; if (s.money < cand.sal * 2) { this.ui.toast('Uang kurang untuk merekrut (butuh gaji 2 hari di depan).'); return false; }
-  if (this.staff.filter(x => x.role === role).length >= (role === 'dokter' ? this.count('doc_desk') + this.count('exam_bed') - 1 : 1 + Math.floor(this.s.plotLevel / 2))) { this.ui.toast('Tidak ada ruang/meja kosong untuk ' + D.ROLES[role].n + ' tambahan.'); return false; }
+  const max = this.maxStaff(role); if (this.staff.filter(x => x.role === role).length >= max) { this.ui.toast(this.fullMsg(role)); return false; }
   const r = { role, name: cand.name, g: cand.g, hijab: cand.hijab, skill: cand.skill, sal: cand.sal, uid: this.uid++ }; s.money -= cand.sal; s.staff.push(r); this.spawnStaff(r); this.event('hire_' + role); this.sfx('ok'); return true; };
-G.fire = function (e) { const s = this.s; s.staff = s.staff.filter(r => r !== e.rec); this.staff = this.staff.filter(x => x !== e); this.killEnt(e); };
+G.maxStaff = function (role) { if (role === 'resepsionis') return this.count('reg_desk'); if (role === 'apoteker') return this.count('pharmacy'); if (role === 'analis') return this.count('lab'); if (role === 'dokter') return Math.max(0, this.count('doc_desk') + this.count('exam_bed') - 1); return 1 + Math.floor((this.s.plotLevel + 1) / 2); };
+G.fullMsg = function (role) { const n = D.ROLES[role].n; return ({ resepsionis: 'Satu meja = satu ' + n + '. Beli Meja Pendaftaran lagi di Bangun.', apoteker: 'Satu konter = satu ' + n + '. Beli Konter Apotek lagi.', analis: 'Satu meja lab = satu ' + n + '. Beli Meja Laboratorium lagi.', dokter: 'Tambah Meja Praktik / Tempat Tidur untuk dokter lagi.' })[role] || 'Perluas klinik untuk menambah ' + n + '.'; };
+G.fire = function (e) { const s = this.s; const t = e.target; if (t && !t.dead) { t.srv = false; t.nurse = false; if (e.role === 'dokter' && (t.state === 'toStation' || t.state === 'consult')) { if (t.station) t.station.busy = null; t.station = null; this.goWait(t); } } e.target = null; e.work = null; s.staff = s.staff.filter(r => r !== e.rec); this.staff = this.staff.filter(x => x !== e); this.killEnt(e); };
 G.candidates = function (role) { const s = this.s; s.cand = s.cand || {}; if (s.cand.day !== s.day || !s.cand[role]) { s.cand.day = s.day; D.ROLES && Object.keys(D.ROLES).forEach(k => { s.cand[k] = [0, 1, 2].map(() => { const g = Math.random() < .55 ? 'f' : 'm', sk = Math.min(5, D.ri(1, 2 + Math.floor(this.stars() / 2))); return { name: D.name(g), g, hijab: g === 'f' && Math.random() < .35, skill: sk, sal: Math.round(D.ROLES[k].sal * (.8 + sk * .14) / 1000) * 1000 }; }); }); } return s.cand[role]; };
 
 /* ---------- perilaku staf ---------- */
 G.staffAI = function (e, dt) { const R = e.role; if (e.work || e.path.length) return; const home = (id, k) => this.slotsOf(k).find(s => s.it.id === id);
   const stay = (s) => { if (s && (Math.abs(e.x - s.x) > .3 || Math.abs(e.z - s.z) > .3)) this.gotoSlot(e, s); else if (s) { e.face = Math.atan2(s.fx, s.fz); } };
-  if (R === 'resepsionis') { const s = home('reg_desk', 'staff'); stay(s); const p = this.pats.find(x => x.state === 'atReg' && !x.srv); if (p && (!s || (Math.abs(e.x - s.x) < .5 && Math.abs(e.z - s.z) < .5))) { p.srv = true; this.work(e, 2.4 - e.rec.skill * .25, 'write', () => { p.srv = false; if (p.state === 'atReg') this.registerDone(p); }); } }
-  else if (R === 'apoteker') { const s = home('pharmacy', 'staff'); stay(s); const p = this.pats.find(x => x.state === 'atPharm' && !x.srv); if (p && (!s || (Math.abs(e.x - s.x) < .5 && Math.abs(e.z - s.z) < .5))) { p.srv = true; this.work(e, 3 - e.rec.skill * .3, 'write', () => { p.srv = false; if (p.state === 'atPharm') this.dispenseDone(p); }); } }
+  if (R === 'resepsionis' || R === 'apoteker') { const reg = R === 'resepsionis', id = reg ? 'reg_desk' : 'pharmacy', desks = this.deskSlots(id); if (!desks.length) return;
+    const slot = desks[this.staff.filter(x => x.role === R).indexOf(e) % desks.length], s = this.staffSpot(slot); stay(s);
+    const p = slot.occ; if (p && p.state === (reg ? 'atReg' : 'atPharm') && !p.srv && (!s || (Math.abs(e.x - s.x) < .5 && Math.abs(e.z - s.z) < .5))) { p.srv = true; e.target = p; this.work(e, reg ? 2.4 - e.rec.skill * .25 : 3 - e.rec.skill * .3, 'write', () => { p.srv = false; if (p.state === (reg ? 'atReg' : 'atPharm')) reg ? this.registerDone(p) : this.dispenseDone(p); }); } }
   else if (R === 'analis') { stay(home('lab', 'staff')); }
-  else if (R === 'perawat') { const p = this.pats.find(x => x.state === 'waitDoc' && !x.vitals && !x.nurse && !x.emergNo); if (p) { p.nurse = true; const tx = p.x - Math.sin(p.rot) * .7, tz = p.z - Math.cos(p.rot) * .7; this.goto(e, p.x + (Math.random() < .5 ? .6 : -.6), p.z + .1, () => { if (p.state !== 'waitDoc') { p.nurse = false; return; } this.work(e, 4.5, 'exam', () => { p.vitals = true; p.nurse = false; this.sfx('ok'); }); }); }
+  else if (R === 'perawat') { const p = this.pats.find(x => x.state === 'waitDoc' && !x.vitals && !x.nurse && !x.emergNo); if (p) { p.nurse = true; e.target = p; const tx = p.x - Math.sin(p.rot) * .7, tz = p.z - Math.cos(p.rot) * .7; this.goto(e, p.x + (Math.random() < .5 ? .6 : -.6), p.z + .1, () => { if (p.state !== 'waitDoc') { p.nurse = false; return; } this.work(e, 4.5, 'exam', () => { p.vitals = true; p.nurse = false; this.sfx('ok'); }); }); }
     else if (!e.idleAt || this.t - e.idleAt > 8) { e.idleAt = this.t; const s = this.slotsOf('pat').find(s => s.it.id === 'reg_desk'); if (s) { const c = W.nearestWalk(Math.floor(s.x) + 1, Math.floor(s.z) + 1, 3); c && this.goto(e, c[0] + .5, c[1] + .5); } } }
-  else if (R === 'dokter') { if (e.docBusy) return; const p = this.pats.find(x => x.state === 'waitDoc' && !x.emerg); const st = p && this.pickStation(p); if (p && st) { e.docBusy = true; st.busy = p; p.station = st; p.state = 'toStation'; this.releaseSeat(p); p.bub && (p.bub.style.display = 'none');
-      let r1 = false, r2 = false; const go = () => { if (!(r1 && r2)) return; p.state = 'consult'; this.work(e, 11 - e.rec.skill, 'talk', () => { this.autoResult(e, p); }); };
+  else if (R === 'dokter') { if (e.docBusy) return; const p = this.pats.find(x => x.state === 'waitDoc' && !x.emerg); const st = p && this.pickStation(p); if (p && st) { e.docBusy = true; e.target = p; st.busy = p; p.station = st; p.state = 'toStation'; this.releaseSeat(p); p.bub && (p.bub.style.display = 'none');
+      let r1 = false, r2 = false; const go = () => { if (!(r1 && r2)) return; p.state = 'consult'; this.work(e, 11 - e.rec.skill, 'talk', () => { if (p.dead || p.state !== 'consult') { e.docBusy = false; return; } this.autoResult(e, p); }); };
       this.gotoSlot(p, st.sl.find(s => s.k === 'pat'), () => { r1 = true; go(); }); this.gotoSlot(e, st.sl.find(s => s.k === 'doc'), () => { r2 = true; go(); }); } else if (!e.pose || e.pose === 'stand') { /* menunggu */ } } };
 G.autoResult = function (e, p) { const sk = e.rec.skill, dxOK = Math.random() < .5 + sk * .09 - (this.tier() - 1) * .05, q = Math.max(.25, Math.min(.95, D.rnd(.45, .75) + sk * .04 - (dxOK ? 0 : .25))); const cs = p.cs; const meds = cs.good.flat().filter(i => !D.RX[i].edu);
   const tests = cs.t ? Object.keys(cs.t).slice(0, 1).map(k => D.TESTS.find(t => t.id === k)).filter(t => t && (!t.eq || this.has(t.eq))) : []; let total = cs.fee * (.5 + q) + tests.reduce((a, t) => a + t.p, 0) + meds.reduce((a, i) => a + D.RX[i].p, 0) * (this.has('pharmacy') ? 1.4 : 1);
@@ -189,6 +211,8 @@ G.update = function (rdt) { const s = this.s; if (!s) return; let k = this.speed
   /* kesabaran */
   if (dt > 0) { const cf = Math.min(.45, this.comfort() / 70), nurse = this.staff.some(x => x.role === 'perawat') ? .9 : 1, perk = this.perk('komunikator') ? .85 : 1;
     this.pats.forEach(p => { if (['atReg', 'queueReg', 'waitDoc', 'atStation', 'atPharm', 'queuePh', 'toWait', 'toReg', 'toPharm'].includes(p.state)) { p.pat -= dt * (p.emerg ? 1.9 : p.vip ? .85 : .5) * (1 - cf) * nurse * perk; if (p.pat <= 0 && !p.dead) this.angryLeave(p); } }); this.forcedTick(dt); this.coughT = (this.coughT || 0) - dt; if (this.coughT <= 0 && typeof AUD !== 'undefined' && !this.build) { this.coughT = D.rnd(9, 18); const w = this.pats.filter(p => p.state === 'waitDoc' || p.state === 'atReg'); if (w.length) { const p = w[Math.floor(Math.random() * w.length)]; if (!this.modal) AUD.sym(p); } } }
+  if (dt > 0 && this.phase !== 'summary') { this.pump(this.queueReg, 'reg_desk', 'toReg', 'atReg'); this.pump(this.queuePh, 'pharmacy', 'toPharm', 'atPharm'); this.checkMission(); }
+  const dk = this.doc.task; if (dk && dk.k === 'consult' && this.doc.ready && dk.p.ready && !dk.p.inConsult && !dk.p.dead) this.tryStart(dk.p);
   /* entitas */
   const list = this.pats.concat(this.staff, [this.doc]); list.forEach(e => this.stepEnt(e, dt, rdt)); if (dt > 0) this.staff.forEach(e => this.staffAI(e, dt));
   this.pats.forEach(p => { let ic = null, cls = ''; if (p.state === 'atReg') ic = '📋'; else if (p.state === 'waitDoc' || p.state === 'atStation') { ic = p.emerg ? '🚑' : p.vip ? '👑' : '🩺'; cls = p.emerg ? 'emerg' : ''; } else if (p.state === 'atPharm') ic = '💊'; else if (p.state === 'queueReg' || p.state === 'queuePh') ic = '⏳';
@@ -201,9 +225,9 @@ G.spawnOne = function () { const f = this.forced.shift(); if (f) { if (f.k === '
     if (f.k === 'emerg') { const em = D.CASES.filter(c => c.emerg && c.tier <= this.tier() && G.avail(c)); const cs = em.length ? em[Math.floor(Math.random() * em.length)] : D.CASES.find(c => c.id === 'vulnus'); this.spawnPatient({ cs, emerg: true }); this.ui.toast('🚑 PASIEN GAWAT DARURAT! Tangani segera.'); this.sfx('alarm'); return; } }
   this.spawnPatient(); };
 G.forcedTick = function () {};
-G.endDay = function () { const s = this.s, sal = s.staff.reduce((a, r) => a + r.sal, 0), rent = 150000 + 90000 * s.plotLevel, exp = sal + rent; s.money -= exp; s.st.dayExp = exp; const sm = { income: s.st.dayEarn, sal, rent, profit: s.st.dayEarn - exp, pat: s.st.dayPat, ok: s.st.dayOk, angry: s.st.dayAngry };
-  this.save(); if (this.ui) this.ui.summary(sm); };
-G.nextDay = function () { const s = this.s; s.day++; this.phase = 'open'; this.dayT = 0; this.queueReg = []; this.queuePh = []; this.items.forEach(i => { i.busy = null; i.sl.forEach(x => x.occ = null); }); this.pats.slice().forEach(p => { this.killEnt(p); }); this.pats = [];
+G.endDay = function () { const s = this.s, sal = s.staff.reduce((a, r) => a + r.sal, 0), rent = 150000 + 90000 * s.plotLevel, exp = sal + rent; s.money -= exp; s.st.dayExp = exp; s.ended = 1; const sm = { income: s.st.dayEarn, sal, rent, profit: s.st.dayEarn - exp, pat: s.st.dayPat, ok: s.st.dayOk, angry: s.st.dayAngry };
+  this.lastSummary = sm; this.save(); if (this.ui) this.ui.summary(sm); };
+G.nextDay = function () { const s = this.s; s.ended = 0; s.day++; this.phase = 'open'; this.dayT = 0; this.queueReg = []; this.queuePh = []; this.items.forEach(i => { i.busy = null; i.sl.forEach(x => x.occ = null); }); this.pats.slice().forEach(p => { this.killEnt(p); }); this.pats = [];
   this.place(this.doc, 3.5, 7.5); this.doc.pose = 'stand'; this.doc.task = null; this.doc.work = null; this.staff.forEach(e => { e.work = null; e.docBusy = false; e.pose = 'stand'; e.path = []; this.place(e, D.DOORX + .5, W.plot.z1 + 1.6); }); this.scheduleDay(); W.setTime(8); if (this.ui) this.ui.hud(); };
 
 /* ---------- pembelian ---------- */

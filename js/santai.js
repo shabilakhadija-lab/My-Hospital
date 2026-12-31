@@ -28,7 +28,7 @@ function selesai(p) { const c = p.cs, rujuk = AW.need(c);
 const dispBase = G.cmdDispense;
 G.cmdDispense = function (p) { if (!on()) return dispBase.call(this, p); if (sibuk()) return tahan();
   this.cancelWalk(); const d = this.doc; d.task = { k: 'ph', p };
-  const meja = this.slotsOf('staff').find(s => s.it.id === 'pharmacy'), lemari = this.items.find(i => i.id === 'cabinet');
+  const meja = this.staffSpot(this.slotOf(p, 'pharmacy')), lemari = this.items.find(i => i.id === 'cabinet');
   const lanjut = () => aktif(p) && p.state === 'atPharm';
   const serah = () => { const beri = () => { if (!lanjut()) return; d.ic = '💊'; this.work(d, 1, 'talk', () => { d.ic = null; d.task = null; if (p.state === 'atPharm') this.dispenseDone(p); }); };
     if (meja) this.goto(d, meja.x, meja.z, beri, 'stand', [meja.fx, meja.fz]); else this.goto(d, p.x, p.z + .8, beri); };
