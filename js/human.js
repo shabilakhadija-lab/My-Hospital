@@ -111,7 +111,8 @@ HUM.anim = function (H, dt, st) {
   H.clk += dt;
   /* fase langkah mengikuti jarak yang benar-benar ditempuh, jadi kaki tidak meluncur */
   const x = +H.root.position.x || 0, z = +H.root.position.z || 0; let dist = H.lx === undefined ? 0 : Math.hypot(x - H.lx, z - H.lz); H.lx = x; H.lz = z; if (dist > .5) dist = 0;
-  const walking = st.pose === 'stand' && st.mv > .3; if (walking) H.ph += dist * 2 * pi / (1.25 * H.sc);
+  const walking = st.pose === 'stand' && st.mv > .3; /* irama langkah dibatasi: di 2x/3x kaki tetap terlihat melangkah, tidak bergetar */
+  if (walking) H.ph += Math.min(dist * 2 * pi / (1.25 * H.sc), dt * 12);
   H.amp += ((walking ? 1 : 0) - H.amp) * (1 - Math.exp(-9 * dt)); const m = H.amp, idle = 1 - m, ph = H.ph, s1 = sin(ph), c1 = cos(ph);
   /* a = sisi kiri, b = sisi kanan */
   const P = { tl: s1 * .55 * m, tr: -s1 * .55 * m, kl: (Math.max(0, -c1) * 1.05 + .08) * m, kr: (Math.max(0, c1) * 1.05 + .08) * m, fl: 0, fr: 0,

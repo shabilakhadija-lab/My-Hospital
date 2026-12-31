@@ -1064,7 +1064,8 @@ HUM.anim = function (H, dt, st) {
   H.clk += dt;
   /* fase langkah mengikuti jarak yang benar-benar ditempuh, jadi kaki tidak meluncur */
   const x = +H.root.position.x || 0, z = +H.root.position.z || 0; let dist = H.lx === undefined ? 0 : Math.hypot(x - H.lx, z - H.lz); H.lx = x; H.lz = z; if (dist > .5) dist = 0;
-  const walking = st.pose === 'stand' && st.mv > .3; if (walking) H.ph += dist * 2 * pi / (1.25 * H.sc);
+  const walking = st.pose === 'stand' && st.mv > .3; /* irama langkah dibatasi: di 2x/3x kaki tetap terlihat melangkah, tidak bergetar */
+  if (walking) H.ph += Math.min(dist * 2 * pi / (1.25 * H.sc), dt * 12);
   H.amp += ((walking ? 1 : 0) - H.amp) * (1 - Math.exp(-9 * dt)); const m = H.amp, idle = 1 - m, ph = H.ph, s1 = sin(ph), c1 = cos(ph);
   /* a = sisi kiri, b = sisi kanan */
   const P = { tl: s1 * .55 * m, tr: -s1 * .55 * m, kl: (Math.max(0, -c1) * 1.05 + .08) * m, kr: (Math.max(0, c1) * 1.05 + .08) * m, fl: 0, fr: 0,
@@ -2209,9 +2210,11 @@ G.update = function (rdt) { const s = this.s; if (!s) return;
     if (d.task) { this.cancelWalk(); d.task = null; } d.work = null; d.act = null; d.pose = 'stand';
     const y = W.cam.yaw, dx = Math.cos(y) * j.x + Math.sin(y) * j.y, dz = -Math.sin(y) * j.x + Math.cos(y) * j.y, cx = Math.floor(d.x), cz = Math.floor(d.z);
     const go = (nx, nz) => { const gx = Math.floor(nx), gz = Math.floor(nz); if ((gx === cx && gz === cz) || (W.walk(gx, gz) && W.canMove(cx, cz, gx, gz))) { d.path = [[nx, nz]]; d.arr = {}; d.cb = null; return true; } return false; };
+    /* titik tuju harus lebih jauh dari satu langkah; kalau tidak, di 2x/3x dokter dianggap 'sampai' tiap frame dan kakinya diam */
+    const L = Math.max(.22, d.speed * rdt * this.speed * 1.6);
     const z1 = W.plot.z1, mid = D.DOORX + .5, inside = W.inPlot(cx, cz), lewat = cx >= W.plot.x0 && cx <= W.plot.x1 && (inside ? dz > .4 && d.z > z1 - .2 : dz < -.4 && d.z < z1 + 2.2 && d.z > z1);
-    if (lewat && Math.abs(d.x - mid) < 2 && Math.abs(d.x - mid) > .3) go(d.x + Math.sign(mid - d.x) * .2, d.z) || go(d.x, d.z + dz * .22);
-    else go(d.x + dx * .22, d.z + dz * .22) || go(d.x + dx * .22, d.z) || go(d.x, d.z + dz * .22); W.camT.tx = d.x; W.camT.tz = d.z; W.clampCam(); }
+    if (lewat && Math.abs(d.x - mid) < 2 && Math.abs(d.x - mid) > .3) go(d.x + Math.sign(mid - d.x) * L, d.z) || go(d.x, d.z + dz * L);
+    else go(d.x + dx * L, d.z + dz * L) || go(d.x + dx * L, d.z) || go(d.x, d.z + dz * L); W.camT.tx = d.x; W.camT.tz = d.z; W.clampCam(); }
   updBase.call(this, rdt);
   const dt = rdt * this.speed * (this.modal || this.build ? 0 : 1);
   if (dt > 0 && this.phase === 'open') { F.dirtT -= dt; if (F.dirtT <= 0) { F.dirtT = D.rnd(22, 40); if (F.dirt.length < 5) F.addDirt(); } const extra = dt * (F.dirt.length * .03 + (F.blackout ? .25 : 0)); this.pats.forEach(p => { if (p.state === 'waitDoc' || p.state === 'atReg') p.pat = Math.max(1, p.pat - extra); }); }
