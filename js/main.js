@@ -61,7 +61,7 @@
   function loop(now) { requestAnimationFrame(loop); const rdt = Math.min(.05, (now - last) / 1000); last = now;
     gesture(rdt); W.camUpdate(rdt);
     if (ready) { try { G.update(rdt); } catch (e) { console.error(e); } hudT += rdt; saveT += rdt; if (hudT > .3) { hudT = 0; UI.hud(); W.setTime(Math.min(18.6, G.hour())); } if (saveT > 8) { saveT = 0; G.save(); } W.updateEnv(rdt); W.updateWalls(rdt); }
-    W.renderer.render(W.scene, W.camera); }
+    if (W.draw) W.draw(); else W.renderer.render(W.scene, W.camera); }
   requestAnimationFrame(loop);
   window.addEventListener('error', e => { console.error(e.message); });
 })();
