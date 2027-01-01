@@ -142,10 +142,7 @@ W.buildEnv = function () { const S = new THREE.Group(), live = this.scene, z1 = 
   [-.8, .8].forEach(x => [-.38, .38].forEach(z => cyl(cart, .025, .025, .95, iron, x, 1.62, z, 10))); const atap = cyl(cart, .66, .66, 2, std('#d9432f', { roughness: .5 }), 0, 1.98, 0, 32); atap.rotation.z = Math.PI / 2; atap.scale.set(.42, 1, 1);
   [-.6, .6].forEach(x => wheel(cart, x, .28, .45, .28, .08)); const tx = GFX.sign('BAKSO PAK DE', 'mie ayam · es teh'); rb(cart, 1.3, .4, .02, .004, new THREE.MeshStandardMaterial({ map: tx }), 0, .74, -.43).rotation.y = Math.PI; cart.position.set(11.5, 0, z1 + 5.55); S.add(cart);
   motor(S, 8, z1 + 3.55, '#c23a2e'); motor(S, 9.5, z1 + 3.55, '#2d5fa8'); motor(S, -2.5, z1 + 3.55, '#2b2b2e');
-  [-1.2, 1.2].forEach(x => cyl(S, .05, .05, 1.4, iron, D.DOORX + 3.4 + x, .7, z1 + 4.2, 12));
   live.add(merge(S));
-  const plain = std('#ffffff'), face = new THREE.MeshStandardMaterial({ map: GFX.sign('KLINIK SEHAT', 'dokter keluarga · BPJS'), roughness: .45 });
-  const board = add(live, new THREE.BoxGeometry(2.8, .9, .1), [plain, plain, plain, plain, face, plain], D.DOORX + 3.4, 1.7, z1 + 4.2); this.signBoard = board;
   ['#b9302a', '#2d6fb7', '#e4e4e2', '#dc9a22'].forEach((c, i) => { const src = new THREE.Group(); src.add(car(c)); const m = merge(src), dir = i % 2 ? 1 : -1; m.position.set(-30 + i * 24, 0, z1 + 9.2 + dir * 2); m.rotation.y = dir > 0 ? 0 : Math.PI; live.add(m); this.cars.push({ m, dir, v: 3 + Math.random() * 3 }); }); };
 
 /* ---------- interior: lis lantai & bayangan sudut dinding ---------- */
