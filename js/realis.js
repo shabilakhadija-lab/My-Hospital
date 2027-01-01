@@ -73,14 +73,14 @@ W.buildEnv = function () { env.call(this);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .18 * Math.sin(x * 4 + s[0]) * Math.sin(y * 5 + s[1]) + .12 * Math.sin(z * 7 + s[2]); p.setXYZ(i, x * k, y * k * .65, z * k); } g.computeVertexNormals(); return g; });
   const batu = GFX.mat('#8d8a83', { roughness: .9, normalMap: setRep(normalFrom(bintik, 2.5), 3) });
   const semak = ['#3f7f36', '#4f9440', '#6aa94a'].map(c => GFX.mat(c, { roughness: .85, normalMap: setRep(normalFrom(bintik, 5), 4) }));
-  const bunga = ['#e8556b', '#f2c14e', '#ffffff', '#b07ad9'].map(c => GFX.mat(c, { roughness: .6 }));
+  const bunga = ['#e3a9b2', '#eed29b', '#f4f1ea', '#c3b3dc'].map(c => GFX.mat(c, { roughness: .6 }));
   const bola = new THREE.SphereGeometry(1, 10, 8);
   const rumpun = (x, z) => { for (let i = 0; i < 4; i++) { const r = rnd(.18, .34); put(bola, semak[i % 3], x + rnd(-.3, .3), r * .7, z + rnd(-.2, .2)).scale.set(r, r * .85, r); }
     for (let i = 0; i < 7; i++) put(bola, bunga[(i + (x | 0) + 40) % 4], x + rnd(-.45, .45), rnd(.3, .5), z + rnd(-.25, .35)).scale.setScalar(.035); };
   const batuan = (x, z) => { for (let i = 0; i < 3; i++) { const r = i ? rnd(.08, .16) : rnd(.22, .36); put(batuGeo[i], batu, x + (i ? rnd(-.5, .5) : 0), r * .35, z + (i ? rnd(-.4, .4) : 0)).scale.setScalar(r).y = r; } };
   /* semua di luar jangkauan jalan & perluasan klinik */
   for (let x = -12; x <= 30; x += 3.5) { (Math.random() < .6 ? rumpun : batuan)(x + rnd(-.8, .8), -10.6); }
-  for (let z = -8; z <= z1; z += 3.2) { batuan(-13.8, z); rumpun(26 + rnd(0, 2), z); }
+  for (let z = -8; z <= z1; z += 3.2) { batuan(-13.8, z); }
   this.scene.add(W.merge(S)); };
 
 /* debu halus melayang di dalam klinik */

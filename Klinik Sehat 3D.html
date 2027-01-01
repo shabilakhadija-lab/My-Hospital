@@ -191,6 +191,10 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 @media(max-width:560px){.btabs small{display:none}.btabs button{padding:6px 9px}}
 .item.mkn{flex-wrap:wrap}.item.mkn .t{flex:1 1 100%}.item.mkn .btn{flex:1}
 .btabs .undo~.x{margin-left:auto}
+
+/* ---- warna lembut & menenangkan ---- */
+:root{--teal:#5f9a92;--teal2:#467e77;--red:#c47a7e;--gold:#d6b474;--ink:#2f3f45;--mut:#74858c;--soft:#eef3f1}
+#hud,#bar,#left,#camctl,#queue,#joy,#buildbar,#sheet,#mission,#toasts,#bubs{filter:saturate(.68) brightness(1.03)}
 </style>
 </head>
 <body>
@@ -900,10 +904,10 @@ GFX.floorMat = id => { if (GFX.floorMats[id]) return GFX.floorMats[id];
   return GFX.floorMats[id] = new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0, bumpMap: GFX.tex(c, 0, 0, false), bumpScale: .6 }); };
 
 /* ---- lingkungan luar ---- */
-GFX.grass = () => { const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#5f8f3e'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${40 + Math.random() * 40},${100 + Math.random() * 60},${30 + Math.random() * 30},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 1, 3 + Math.random() * 3); } });
+GFX.grass = () => { const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#7d9f6c'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${90 + Math.random() * 40},${128 + Math.random() * 45},${74 + Math.random() * 30},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 1, 3 + Math.random() * 3); } });
   return new THREE.MeshStandardMaterial({ map: GFX.tex(c, 40, 40), roughness: 1 }); };
-GFX.asphalt = () => { const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#3d4044'; g.fillRect(0, 0, w, h); GFX.noise(g, w, h, 3000, .25, false); GFX.noise(g, w, h, 2000, .3, true); });
+GFX.asphalt = () => { const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#6b6e72'; g.fillRect(0, 0, w, h); GFX.noise(g, w, h, 3000, .14, false); GFX.noise(g, w, h, 2000, .16, true); });
   return new THREE.MeshStandardMaterial({ map: GFX.tex(c, 20, 3), roughness: .92 }); };
 GFX.paving = () => { const c = GFX.canvas(128, 128, (g, w, h) => { g.fillStyle = '#b9b2a6'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 175 + Math.random() * 25; g.fillStyle = `rgb(${v},${v - 6},${v - 16})`; g.fillRect(i * 32 + 1, j * 32 + 1, 30, 30); } GFX.noise(g, w, h, 400, .15, true); });
@@ -1537,7 +1541,7 @@ const leafM = hex => std(hex, { roughness: .65, side: THREE.DoubleSide });
 /* tanaman pot: ±1.000 segitiga */
 const potLeaf = [];
 MD.plantGeo = (g, x, y, z, s) => { if (!potLeaf.length) for (let k = 0; k < 2; k++) potLeaf.push(leaves(130, () => { const a = R(0, 6.283), r = R(0, .08); return { x: Math.sin(a) * r, y: R(0, .16), z: Math.cos(a) * r, ry: a, rx: R(.1, 1.1), rz: R(-.3, .3), s: R(.7, 1.2) }; }, .17, .065));
-  [['#3f7f36', 0], ['#66a94a', 1]].forEach(([c, k]) => { const m = add(g, potLeaf[k], leafM(c), x, y, z); m.scale.setScalar(s); m.rotation.y = k * 1.7; }); };
+  [['#6b9262', 0], ['#91b27c', 1]].forEach(([c, k]) => { const m = add(g, potLeaf[k], leafM(c), x, y, z); m.scale.setScalar(s); m.rotation.y = k * 1.7; }); };
 let bigLeaf;
 MD.plantBig = g => { add(g, GFX.lathe([[.001, 0], [.14, 0], [.16, .03], [.2, .18], [.23, .4], [.245, .42], [.23, .45], [.2, .43]], 32), std('#d7cfc2', { roughness: .35 }));
   cyl(g, .19, .19, .02, PM.soil, 0, .41, 0, 24); [[0, 0, .05], [.06, .03, -.14], [-.05, -.04, .16]].forEach(([x, z, r]) => { cyl(g, .014, .024, .9, PM.woodD, x, .86, z, 8).rotation.z = r; });
@@ -1549,7 +1553,7 @@ const crowns = [];
 function tree(S, x, z, s) { if (!crowns.length) for (let k = 0; k < 3; k++) crowns.push(leaves(330, () => { const a = R(0, 6.283), u = R(-1, 1), r = Math.sqrt(1 - u * u) * Math.cbrt(R(.25, 1)); return { x: Math.sin(a) * r * 1.35, y: u * .95 * Math.cbrt(R(.4, 1)), z: Math.cos(a) * r * 1.35, ry: R(0, 6.283), rx: R(.3, 2.4), rz: R(-1, 1), s: R(.7, 1.3) }; }, .42, .24));
   const g = new THREE.Group(), bark = std('#6b4a31', { roughness: .95 });
   cyl(g, .1, .2, 2.1, bark, 0, 1.05, 0, 14); [[.55, .2, .1], [-.5, -.25, .2], [.1, .1, -.6]].forEach(d => { const b = cyl(g, .045, .09, 1.2, bark, d[0] * .5, 2.3, d[2] * .5, 8); b.rotation.z = -d[0] * .8; b.rotation.x = d[2] * .8; });
-  const tones = ['#3c7a34', '#4f9440', '#6aa94a']; [[0, 3.15, 0, 1], [.65, 2.8, .25, .72], [-.6, 2.85, -.2, .78]].forEach((c, i) => { const m = add(g, crowns[i % 3], leafM(tones[(i + Math.abs(x | 0)) % 3]), c[0], c[1], c[2]); m.scale.setScalar(c[3]); m.rotation.y = i * 2.1; });
+  const tones = ['#6f9668', '#85a874', '#9dbb86']; [[0, 3.15, 0, 1], [.65, 2.8, .25, .72], [-.6, 2.85, -.2, .78]].forEach((c, i) => { const m = add(g, crowns[i % 3], leafM(tones[(i + Math.abs(x | 0)) % 3]), c[0], c[1], c[2]); m.scale.setScalar(c[3]); m.rotation.y = i * 2.1; });
   g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = x * 1.3; S.add(g); }
 
 /* ---------- kendaraan ---------- */
@@ -1576,7 +1580,7 @@ function motor(S, x, z, col) { const g = new THREE.Group(), paint = std(col, { r
 
 /* ---------- rumah kampung ---------- */
 let genteng, plaster;
-const gentengMat = () => { if (genteng) return genteng; const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#7e2f1c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { const x = i * 16, y = j * 32, v = Math.random() * 26, gr = g.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, `rgb(${120 + v},${45 + v / 2},28)`); gr.addColorStop(.45, `rgb(${205 + v},${92 + v / 2},55)`); gr.addColorStop(1, `rgb(${125 + v},${48 + v / 2},30)`); g.fillStyle = gr; g.fillRect(x + 1, y, 14, 30); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x, y + 28, 16, 4); } });
+const gentengMat = () => { if (genteng) return genteng; const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#7d5a52'; g.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { const x = i * 16, y = j * 32, v = Math.random() * 26, gr = g.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, `rgb(${128 + v},${88 + v / 2},76)`); gr.addColorStop(.45, `rgb(${178 + v},${126 + v / 2},108)`); gr.addColorStop(1, `rgb(${132 + v},${90 + v / 2},78)`); g.fillStyle = gr; g.fillRect(x + 1, y, 14, 30); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x, y + 28, 16, 4); } });
   const t = GFX.tex(c, 4, 2); return genteng = new THREE.MeshStandardMaterial({ map: t, bumpMap: GFX.tex(c, 4, 2, false), bumpScale: .09, roughness: .7 }); };
 const plasterMat = hex => { plaster = plaster || GFX.tex(GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, h); GFX.noise(g, w, h, 2600, .09, true); GFX.noise(g, w, h, 1200, .2, false); }), 2, 1);
   return std(hex, { roughness: .9, map: plaster }); };
@@ -1584,11 +1588,11 @@ function house(S, x, z, w, d, col, ry) { const g = new THREE.Group(), H = 3, fra
   rb(g, w, H, d, .04, plasterMat(col), 0, H / 2, 0); rb(g, w + .1, .45, d + .1, .03, stone, 0, .22, 0);
   const h = 1.7, sl = Math.hypot(d / 2 + .6, h), a = Math.atan2(h, d / 2 + .6);
   [-1, 1].forEach(s => { rb(g, w + 1.1, .12, sl, .03, gentengMat(), 0, H + h / 2, s * (d / 2 + .6) / 2).rotation.x = s * a; rb(g, w + 1.15, .16, .1, .02, white, 0, H + .02, s * (d / 2 + .6)); });
-  cyl(g, .14, .14, w + 1.15, std('#8c3520', { roughness: .7 }), 0, H + h + .07, 0, 16).rotation.z = Math.PI / 2;
+  cyl(g, .14, .14, w + 1.15, std('#95685e', { roughness: .7 }), 0, H + h + .07, 0, 16).rotation.z = Math.PI / 2;
   const sh = new THREE.Shape(); sh.moveTo(-d / 2, 0); sh.lineTo(d / 2, 0); sh.lineTo(0, h * .92); sh.closePath();
   [-1, 1].forEach(s => { const q = add(g, new THREE.ShapeGeometry(sh), std(col, { roughness: .9, side: THREE.DoubleSide }), s * w / 2, H, 0); q.rotation.y = Math.PI / 2; });
   [-1, 1].forEach(s => { const f = s * (d / 2 + .03);
-    [-w / 3, w / 3].forEach(wx => { rb(g, 1.36, 1.2, .1, .02, frame, wx, 1.65, f); rb(g, 1.14, .98, .11, .005, glass, wx, 1.65, f); rb(g, .06, .98, .14, .01, frame, wx, 1.65, f); rb(g, 1.14, .05, .14, .01, frame, wx, 1.82, f); rb(g, 1.5, .09, .24, .02, white, wx, 1.02, f + s * .06); rb(g, 1.55, .08, .42, .02, std('#8c3520', { roughness: .7 }), wx, 2.36, f + s * .12).rotation.x = s * .28; });
+    [-w / 3, w / 3].forEach(wx => { rb(g, 1.36, 1.2, .1, .02, frame, wx, 1.65, f); rb(g, 1.14, .98, .11, .005, glass, wx, 1.65, f); rb(g, .06, .98, .14, .01, frame, wx, 1.65, f); rb(g, 1.14, .05, .14, .01, frame, wx, 1.82, f); rb(g, 1.5, .09, .24, .02, white, wx, 1.02, f + s * .06); rb(g, 1.55, .08, .42, .02, std('#95685e', { roughness: .7 }), wx, 2.36, f + s * .12).rotation.x = s * .28; });
     rb(g, 1.16, 2.22, .1, .02, frame, 0, 1.11, f); rb(g, .98, 2.08, .14, .02, std('#8a5530', { roughness: .45 }), 0, 1.04, f); [1.55, .6].forEach(y => rb(g, .7, .7, .17, .03, std('#9a6438', { roughness: .45 }), 0, y, f)); add(g, GFX.sph(.045, 12, 8), PM.steel, .34, 1.05, f + s * .11);
     rb(g, 1.7, .14, .6, .03, stone, 0, .07, f + s * .26); });
   g.position.set(x, 0, z); g.rotation.y = ry || 0; S.add(g); }
@@ -1611,11 +1615,11 @@ W.buildEnv = function () { const S = new THREE.Group(), live = this.scene, z1 = 
     bata.map = GFX.tex(c, 30, 1.2); bata.bumpMap = GFX.tex(c, 30, 1.2, false); bata.bumpScale = .03; }
   flat(400, 400, GFX.grass(), 0, -.012, 0); flat(90, 3.6, bata, 12, .004, z1 + 2.8); flat(120, 8.4, GFX.asphalt(), 12, .003, z1 + 9.2); flat(120, .2, GFX.roadMark(), 12, .009, z1 + 9.2);
   [z1 + 4.8, z1 + 13.6].forEach(z => rb(S, 90, .16, .28, .05, std('#d8d2c4', { roughness: .85 }), 12, .06, z));
-  const cols = ['#f3e2a9', '#f1d2bd', '#cfe3cf', '#f5efe0', '#cfdfee'];
+  const cols = ['#eee3c4', '#ecd9cd', '#d6e4d6', '#f0ebe0', '#d5e0e9'];
   [-12, -1, 10, 21, 32, 43].forEach((x, i) => house(S, x, z1 + 19, 8.5, 6, cols[i % 5]));
   [-8, 4, 16, 28, 40].forEach((x, i) => house(S, x, -17 - (i % 2) * 2, 8, 6, cols[(i + 2) % 5]));
   [-9, 1, 11].forEach((z, i) => { house(S, -18, z - 2, 7.5, 6, cols[i % 5], Math.PI / 2); house(S, 34, z - 2, 7.5, 6, cols[(i + 3) % 5], Math.PI / 2); });
-  const white = std('#f6f3ea', { roughness: .7 }), iron = std('#2e3238', { roughness: .35, metalness: .7 });
+  const white = std('#f6f3ea', { roughness: .7 }), iron = std('#7c827f', { roughness: .45, metalness: .5 });
   for (let x = -10; x < 26; x += 2) { if (x + 2 > D.DOORX - 1 && x < D.DOORX + 2) continue; const z = z1 + 4.2; rb(S, .24, 1, .24, .03, white, x, .5, z); add(S, GFX.sph(.14, 14, 10), white, x, 1.08, z); rb(S, 2, .28, .16, .03, white, x + 1, .14, z); [.4, .84].forEach(y => cyl(S, .022, .022, 2, iron, x + 1, y, z, 8).rotation.z = Math.PI / 2);
     for (let k = .35; k < 2; k += .28) { cyl(S, .018, .018, .66, iron, x + k, .6, z, 8); add(S, new THREE.ConeGeometry(.035, .09, 8), iron, x + k, .97, z); } }
   const pole = std('#8b8478', { roughness: .85 }); [-16, -2, 12, 26, 40].forEach(x => { cyl(S, .08, .13, 6, pole, x, 3, z1 + 14.2, 14); rb(S, .1, .1, 1.3, .02, iron, x, 5.75, z1 + 14.2); });
@@ -1623,14 +1627,14 @@ W.buildEnv = function () { const S = new THREE.Group(), live = this.scene, z1 = 
   [-13, -5, 24.5, 28].forEach((x, i) => tree(S, x, z1 + 3.6, .8 + (i % 2) * .15)); for (let i = 0; i < 10; i++) tree(S, -12 + i * 5.4, -11.5 - (i % 2), 1 + (i % 3) * .2);
   /* rumput liar di sepanjang pagar */
   const tuft = leaves(34, () => ({ x: R(-.15, .15), y: 0, z: R(-.12, .12), ry: R(0, 6.28), rx: R(-.5, .5), rz: R(-.4, .4), s: R(.6, 1.3) }), .24, .035);
-  for (let i = 0; i < 70; i++) { const x = -12 + i * .72 + R(-.2, .2); if (x > 1.5 && x < 5.5) continue; add(S, tuft, leafM('#5a9440'), x, 0, z1 + 4.45 + R(-.05, .1), false); }
+  for (let i = 0; i < 70; i++) { const x = -12 + i * .72 + R(-.2, .2); if (x > 1.5 && x < 5.5) continue; add(S, tuft, leafM('#8aab78'), x, 0, z1 + 4.45 + R(-.05, .1), false); }
   /* gerobak bakso */
-  const cart = new THREE.Group(), green = std('#2f8f6a', { roughness: .45 }); rb(cart, 1.7, .72, .82, .08, green, 0, .76, 0); rb(cart, 1.74, .07, .86, .02, PM.wood, 0, 1.15, 0); rb(cart, 1.0, .42, .7, .03, PM.glass, -.2, 1.4, 0); cyl(cart, .2, .18, .3, PM.steel, .55, 1.33, 0, 24); add(cart, GFX.sph(.2, 20, 12), PM.steel, .55, 1.48, 0).scale.y = .35;
-  [-.8, .8].forEach(x => [-.38, .38].forEach(z => cyl(cart, .025, .025, .95, iron, x, 1.62, z, 10))); const atap = cyl(cart, .66, .66, 2, std('#d9432f', { roughness: .5 }), 0, 1.98, 0, 32); atap.rotation.z = Math.PI / 2; atap.scale.set(.42, 1, 1);
+  const cart = new THREE.Group(), green = std('#86ab9b', { roughness: .45 }); rb(cart, 1.7, .72, .82, .08, green, 0, .76, 0); rb(cart, 1.74, .07, .86, .02, PM.wood, 0, 1.15, 0); rb(cart, 1.0, .42, .7, .03, PM.glass, -.2, 1.4, 0); cyl(cart, .2, .18, .3, PM.steel, .55, 1.33, 0, 24); add(cart, GFX.sph(.2, 20, 12), PM.steel, .55, 1.48, 0).scale.y = .35;
+  [-.8, .8].forEach(x => [-.38, .38].forEach(z => cyl(cart, .025, .025, .95, iron, x, 1.62, z, 10))); const atap = cyl(cart, .66, .66, 2, std('#cf9286', { roughness: .5 }), 0, 1.98, 0, 32); atap.rotation.z = Math.PI / 2; atap.scale.set(.42, 1, 1);
   [-.6, .6].forEach(x => wheel(cart, x, .28, .45, .28, .08)); const tx = GFX.sign('BAKSO PAK DE', 'mie ayam · es teh'); rb(cart, 1.3, .4, .02, .004, new THREE.MeshStandardMaterial({ map: tx }), 0, .74, -.43).rotation.y = Math.PI; cart.position.set(11.5, 0, z1 + 5.55); S.add(cart);
-  motor(S, 8, z1 + 3.55, '#c23a2e'); motor(S, 9.5, z1 + 3.55, '#2d5fa8'); motor(S, -2.5, z1 + 3.55, '#2b2b2e');
+  motor(S, 8, z1 + 3.55, '#c08378'); motor(S, 9.5, z1 + 3.55, '#7f97b5'); motor(S, -2.5, z1 + 3.55, '#2b2b2e');
   live.add(merge(S));
-  ['#b9302a', '#2d6fb7', '#e4e4e2', '#dc9a22'].forEach((c, i) => { const src = new THREE.Group(); src.add(car(c)); const m = merge(src), dir = i % 2 ? 1 : -1; m.position.set(-30 + i * 24, 0, z1 + 9.2 + dir * 2); m.rotation.y = dir > 0 ? 0 : Math.PI; live.add(m); this.cars.push({ m, dir, v: 3 + Math.random() * 3 }); }); };
+  ['#c58f86', '#8aa3bd', '#e4e4e2', '#d6bd8e'].forEach((c, i) => { const src = new THREE.Group(); src.add(car(c)); const m = merge(src), dir = i % 2 ? 1 : -1; m.position.set(-30 + i * 24, 0, z1 + 9.2 + dir * 2); m.rotation.y = dir > 0 ? 0 : Math.PI; live.add(m); this.cars.push({ m, dir, v: 3 + Math.random() * 3 }); }); };
 
 /* ---------- interior: lis lantai & bayangan sudut dinding ---------- */
 let aoTex;
@@ -2460,8 +2464,8 @@ F.santai = { on, sibuk };
 (function () {
 /* dua warung di sisi BARAT klinik (perluasan klinik hanya ke timur & utara) */
 const WR = [
-  { id: 'padang', n: 'Warung Makan Bu Sri', sub: 'masakan rumahan', ic: '🍛', z: 2, col: '#b9302a', menu: [['Nasi rames', 18000], ['Nasi Padang lengkap', 28000]] },
-  { id: 'bakso', n: 'Kedai Bakso & Kopi', sub: 'bakso · kopi · es teh', ic: '🍜', z: -7, col: '#2f8f6a', menu: [['Kopi & roti bakar', 15000], ['Bakso urat spesial', 22000]] }];
+  { id: 'padang', n: 'Warung Makan Bu Sri', sub: 'masakan rumahan', ic: '🍛', z: 2, col: '#c48a80', menu: [['Nasi rames', 18000], ['Nasi Padang lengkap', 28000]] },
+  { id: 'bakso', n: 'Kedai Bakso & Kopi', sub: 'bakso · kopi · es teh', ic: '🍜', z: -7, col: '#86ab9b', menu: [['Kopi & roti bakar', 15000], ['Bakso urat spesial', 22000]] }];
 WR.forEach(w => { w.seats = []; [2, 5].forEach(dz => { const z = w.z + dz; w.seats.push({ x: -7.5, z: z + .5, f: [1, 0] }, { x: -5.5, z: z + .5, f: [-1, 0] }); }); });
 F.warung = WR;
 const solids = W.solids;
@@ -2735,14 +2739,14 @@ W.buildEnv = function () { env.call(this);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .18 * Math.sin(x * 4 + s[0]) * Math.sin(y * 5 + s[1]) + .12 * Math.sin(z * 7 + s[2]); p.setXYZ(i, x * k, y * k * .65, z * k); } g.computeVertexNormals(); return g; });
   const batu = GFX.mat('#8d8a83', { roughness: .9, normalMap: setRep(normalFrom(bintik, 2.5), 3) });
   const semak = ['#3f7f36', '#4f9440', '#6aa94a'].map(c => GFX.mat(c, { roughness: .85, normalMap: setRep(normalFrom(bintik, 5), 4) }));
-  const bunga = ['#e8556b', '#f2c14e', '#ffffff', '#b07ad9'].map(c => GFX.mat(c, { roughness: .6 }));
+  const bunga = ['#e3a9b2', '#eed29b', '#f4f1ea', '#c3b3dc'].map(c => GFX.mat(c, { roughness: .6 }));
   const bola = new THREE.SphereGeometry(1, 10, 8);
   const rumpun = (x, z) => { for (let i = 0; i < 4; i++) { const r = rnd(.18, .34); put(bola, semak[i % 3], x + rnd(-.3, .3), r * .7, z + rnd(-.2, .2)).scale.set(r, r * .85, r); }
     for (let i = 0; i < 7; i++) put(bola, bunga[(i + (x | 0) + 40) % 4], x + rnd(-.45, .45), rnd(.3, .5), z + rnd(-.25, .35)).scale.setScalar(.035); };
   const batuan = (x, z) => { for (let i = 0; i < 3; i++) { const r = i ? rnd(.08, .16) : rnd(.22, .36); put(batuGeo[i], batu, x + (i ? rnd(-.5, .5) : 0), r * .35, z + (i ? rnd(-.4, .4) : 0)).scale.setScalar(r).y = r; } };
   /* semua di luar jangkauan jalan & perluasan klinik */
   for (let x = -12; x <= 30; x += 3.5) { (Math.random() < .6 ? rumpun : batuan)(x + rnd(-.8, .8), -10.6); }
-  for (let z = -8; z <= z1; z += 3.2) { batuan(-13.8, z); rumpun(26 + rnd(0, 2), z); }
+  for (let z = -8; z <= z1; z += 3.2) { batuan(-13.8, z); }
   this.scene.add(W.merge(S)); };
 
 /* debu halus melayang di dalam klinik */
@@ -2881,6 +2885,58 @@ W.init = function (cv) { init.call(this, cv); this.trimMat.color.copy(C('#3a3c40
 ['bench', 'chair'].forEach(k => { const f = MD[k]; MD[k] = (g, it) => { mats(); const old = PM.leather; PM.leather = M.seat; try { f(g, it); } finally { PM.leather = old; } }; });
 const desk = MD.regDesk;
 MD.regDesk = (g, it) => { desk(g, it); mats(); for (let i = 0; i < 23; i++) box(g, .045, .86, .035, M.wood, -.9 + i * .0818, .52, .425, .008); box(g, 1.92, .05, .05, M.white, 0, .97, .425); };
+})();
+
+</script>
+<script>
+'use strict';
+/* ====== SUASANA TENANG: warna lembut menyeluruh + taman, kolam, gazebo, perbukitan ====== */
+(function () {
+/* semua bahan 3D: saturasi diturunkan & bayangan diangkat (hanya saat tone mapping aktif, jadi peta pantulan tidak terganggu) */
+THREE.ShaderChunk.encodings_fragment += `
+#ifdef TONE_MAPPING
+{ float lm = dot(gl_FragColor.rgb, vec3(.299, .587, .114)); gl_FragColor.rgb = mix(vec3(lm), gl_FragColor.rgb, .86) * vec3(.93, .925, .918) + vec3(.032, .033, .037); }
+#endif`;
+/* langit & kabut biru pucat */
+const st = W.setTime;
+W.setTime = function (h) { st.call(this, h); const night = h < 5.8 || h > 18.8; if (!night) { const sky = new THREE.Color('#cfdfe6'); if (h > 16) sky.lerp(new THREE.Color('#ead6c8'), Math.min(1, (h - 16) / 2)); this.scene.background.copy(sky); this.scene.fog.color.copy(sky); this.sun.intensity *= .86; } };
+
+/* taman di sisi timur, di luar jangkauan perluasan klinik */
+const POND = { x: 27, z: 1, rx: 2.6, rz: 3.4 }, GZ = { x: 26.8, z: -6.5 };
+const solids = W.solids;
+W.solids = () => { const a = solids(); a.push([24.4, 29.6, -2.4, 4.4], [25.2, 28.4, -8.1, -4.9]); return a; };
+const env = W.buildEnv;
+W.buildEnv = function () { env.call(this);
+  const S = new THREE.Group(), z1 = D.PLOTS[0].z1, rnd = (a, b) => a + Math.random() * (b - a), m = (c, r, o) => GFX.mat(c, Object.assign({ roughness: r === undefined ? .8 : r }, o));
+  const put = (g, mat, x, y, z, cast) => { const q = new THREE.Mesh(g, mat); q.position.set(x, y, z); q.castShadow = cast !== false; q.receiveShadow = true; S.add(q); return q; };
+  const ball = new THREE.SphereGeometry(1, 12, 9), disc = new THREE.CylinderGeometry(1, 1, 1, 36);
+  const batu = m('#b4aea4', .9), kayu = m('#a98b6c', .6), krem = m('#e6ddcc', .8), daun = [m('#8cae7c'), m('#a3bf8a'), m('#769c78')], bunga = [m('#e7b7bf'), m('#f3ead9'), m('#c9bbe0'), m('#f0d3a6')];
+  const ell = (mat, x, y, z, sx, sy, sz, cast) => put(ball, mat, x, y, z, cast).scale.set(sx, sy, sz);
+  /* kolam: air tenang, tepi batu, teratai */
+  put(disc, m('#8fb8bd', .08, { metalness: .35 }), POND.x, .02, POND.z, false).scale.set(POND.rx, .03, POND.rz);
+  for (let i = 0; i < 38; i++) { const a = i / 38 * Math.PI * 2; ell(batu, POND.x + Math.cos(a) * POND.rx, .06, POND.z + Math.sin(a) * POND.rz, rnd(.2, .34), rnd(.1, .18), rnd(.2, .34)); }
+  for (let i = 0; i < 11; i++) { const a = rnd(0, 6.28), r = rnd(.1, .75), x = POND.x + Math.cos(a) * POND.rx * r, z = POND.z + Math.sin(a) * POND.rz * r; put(disc, daun[i % 3], x, .045, z, false).scale.set(.2, .012, .2); if (i % 3 === 0) ell(bunga[i % 2], x, .1, z, .09, .06, .09); }
+  /* gazebo */
+  put(disc, krem, GZ.x, .08, GZ.z).scale.set(1.7, .16, 1.7);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; put(GFX.cyl(.07, .08, 2.2, 12), kayu, GZ.x + Math.cos(a) * 1.4, 1.25, GZ.z + Math.sin(a) * 1.4); }
+  put(new THREE.ConeGeometry(2.1, .95, 24), m('#a7bcae', .7), GZ.x, 2.82, GZ.z); ell(kayu, GZ.x, 3.35, GZ.z, .14, .14, .14); put(GFX.cyl(.55, .55, .08, 24), kayu, GZ.x, .62, GZ.z); put(GFX.cyl(.07, .07, .45, 12), kayu, GZ.x, .38, GZ.z);
+  /* bangku taman & jalan batu */
+  [[24.1, -.6], [24.1, 2.6]].forEach(([x, z]) => { for (let i = 0; i < 3; i++) put(GFX.rbox(.14, .05, 1.5, .02), kayu, x - .18 + i * .17, .46, z); put(GFX.rbox(.06, .42, 1.5, .02), kayu, x - .3, .75, z).rotation.z = .16; [-.6, .6].forEach(o => put(GFX.rbox(.42, .44, .08, .03), krem, x, .22, z + o)); });
+  for (let z = -9; z < z1 + 1; z += .85) put(disc, krem, 23.3 + Math.sin(z) * .18, .012, z, false).scale.set(.34, .02, .34);
+  /* hamparan bunga lembut */
+  const bed = (x, z, n) => { for (let i = 0; i < n; i++) { const px = x + rnd(-.9, .9), pz = z + rnd(-.5, .5); ell(daun[i % 3], px, .1, pz, .17, .13, .17, false); ell(bunga[(i + (x | 0) + 60) % 4], px + rnd(-.08, .08), .24, pz + rnd(-.08, .08), .065, .05, .065, false); } };
+  [[30, -2], [30, 4], [24, 6.4], [28, 7], [29.6, -8.6]].forEach(p => bed(p[0], p[1], 16)); for (let x = -11; x <= 20; x += 6.2) bed(x, -11.8, 12);
+  /* pohon berbunga (kamboja) */
+  const blossom = (x, z, i) => { put(GFX.cyl(.09, .17, 1.7, 10), kayu, x, .85, z); for (let k = 0; k < 16; k++) ell(k % 4 ? daun[k % 3] : bunga[i % 2], x + rnd(-.8, .8), rnd(1.7, 2.6), z + rnd(-.8, .8), rnd(.28, .5), rnd(.22, .38), rnd(.28, .5));
+    for (let k = 0; k < 24; k++) ell(bunga[i % 2], x + rnd(-1, 1), rnd(1.9, 2.9), z + rnd(-1, 1), .09, .07, .09, false); };
+  [[29.6, -4], [23.6, -9.8], [29.8, 6.2], [-13.6, 9.8], [-1.6, -11.4], [15, -11.6]].forEach((p, i) => blossom(p[0], p[1], i));
+  /* lampu taman */
+  [[23.9, -3.6], [23.9, 5.6], [30, 1]].forEach(([x, z]) => { put(GFX.cyl(.04, .06, 2.2, 10), m('#8d938f', .5), x, 1.1, z); ell(m('#fff0cf', .5, { emissive: C('#ffe2a6'), emissiveIntensity: .7 }), x, 2.3, z, .14, .16, .14); });
+  /* perbukitan jauh */
+  const bukit = [m('#9db8a4', 1), m('#a9c0b6', 1), m('#b6c9c8', 1)];
+  for (let i = 0; i < 16; i++) { const row = i % 3; ell(bukit[row], -70 + i * 11 + rnd(-4, 4), -1.5, -44 - row * 12 - rnd(0, 6), rnd(11, 19), rnd(4, 7) + row * 2, rnd(8, 12), false); }
+  [-1, 1].forEach(s => { for (let i = 0; i < 5; i++) ell(bukit[i % 3], s < 0 ? -55 - rnd(0, 10) : 70 + rnd(0, 10), -1.5, -30 + i * 14, rnd(9, 13), rnd(4, 7), rnd(9, 14), false); });
+  this.scene.add(W.merge(S)); };
 })();
 
 </script>

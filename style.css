@@ -177,3 +177,7 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 @media(max-width:560px){.btabs small{display:none}.btabs button{padding:6px 9px}}
 .item.mkn{flex-wrap:wrap}.item.mkn .t{flex:1 1 100%}.item.mkn .btn{flex:1}
 .btabs .undo~.x{margin-left:auto}
+
+/* ---- warna lembut & menenangkan ---- */
+:root{--teal:#5f9a92;--teal2:#467e77;--red:#c47a7e;--gold:#d6b474;--ink:#2f3f45;--mut:#74858c;--soft:#eef3f1}
+#hud,#bar,#left,#camctl,#queue,#joy,#buildbar,#sheet,#mission,#toasts,#bubs{filter:saturate(.68) brightness(1.03)}
