@@ -42,10 +42,10 @@ GFX.floorMat = id => { if (GFX.floorMats[id]) return GFX.floorMats[id];
   return GFX.floorMats[id] = new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0, bumpMap: GFX.tex(c, 0, 0, false), bumpScale: .6 }); };
 
 /* ---- lingkungan luar ---- */
-GFX.grass = () => { const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#7d9f6c'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${90 + Math.random() * 40},${128 + Math.random() * 45},${74 + Math.random() * 30},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 1, 3 + Math.random() * 3); } });
+GFX.grass = () => { const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#85c265'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${122 + Math.random() * 50},${185 + Math.random() * 45},${90 + Math.random() * 40},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 1, 3 + Math.random() * 3); } });
   return new THREE.MeshStandardMaterial({ map: GFX.tex(c, 40, 40), roughness: 1 }); };
-GFX.asphalt = () => { const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#6b6e72'; g.fillRect(0, 0, w, h); GFX.noise(g, w, h, 3000, .14, false); GFX.noise(g, w, h, 2000, .16, true); });
+GFX.asphalt = () => { const c = GFX.canvas(256, 256, (g, w, h) => { g.fillStyle = '#737d90'; g.fillRect(0, 0, w, h); GFX.noise(g, w, h, 3000, .08, false); GFX.noise(g, w, h, 2000, .1, true); });
   return new THREE.MeshStandardMaterial({ map: GFX.tex(c, 20, 3), roughness: .92 }); };
 GFX.paving = () => { const c = GFX.canvas(128, 128, (g, w, h) => { g.fillStyle = '#b9b2a6'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 175 + Math.random() * 25; g.fillStyle = `rgb(${v},${v - 6},${v - 16})`; g.fillRect(i * 32 + 1, j * 32 + 1, 30, 30); } GFX.noise(g, w, h, 400, .15, true); });

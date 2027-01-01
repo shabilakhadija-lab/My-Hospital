@@ -107,7 +107,7 @@ void main(){ vec3 m = texture2D(t, v).rgb;
     vec3 x = .5*(texture2D(t, v+dir*(1./3.-.5)).rgb + texture2D(t, v+dir*(2./3.-.5)).rgb), y = x*.5 + .25*(texture2D(t, v-dir*.5).rgb + texture2D(t, v+dir*.5).rgb);
     m = (L(y) < lo || L(y) > hi) ? x : y; }
   m += texture2D(b1, v).rgb*.6 + texture2D(b2, v).rgb*.55;
-  vec2 q = v - .5; m *= 1. - dot(q,q)*.22;
+  vec2 q = v - .5; m *= 1. - dot(q,q)*.06;
   gl_FragColor = vec4(m, 1.); }`, { t: { value: null }, b1: { value: null }, b2: { value: null }, px: { value: new THREE.Vector2() }, fxaa: { value: 0 } }); };
 const target = (w, h, ms) => { const t = ms ? new THREE.WebGLMultisampleRenderTarget(w, h) : new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }); if (ms) t.samples = ms; t.texture.minFilter = t.texture.magFilter = THREE.LinearFilter; t.texture.generateMipmaps = false; return t; };
 const resize = (w, h) => { if (FX.w === w && FX.h === h) return; [FX.main, FX.a1, FX.a2, FX.c1, FX.c2].forEach(t => t && t.dispose()); FX.w = w; FX.h = h;
@@ -122,7 +122,7 @@ W.draw = function () { const r = this.renderer, now = performance.now(), dt = Ma
   const want = Math.round(Math.max(14, Math.min(26, this.cam.dist * 1.05)));
   if (want !== half) { half = want; const s = this.sun.shadow.camera; s.left = s.bottom = -want; s.right = s.top = want; s.updateProjectionMatrix(); }
   if (!dust) this.scene.add(dust = debu());
-  { const p = this.plot; dust.position.set(p.x0, .2 + Math.sin(FX.t * .25) * .12, p.z0); dust.scale.set(p.x1 - p.x0 + 1, 2.2, p.z1 - p.z0 + 1); dust.visible = this.quality > 0; dust.material.opacity = .4 + Math.sin(FX.t * .7) * .12; }
+  { const p = this.plot; dust.position.set(p.x0, .2 + Math.sin(FX.t * .25) * .12, p.z0); dust.scale.set(p.x1 - p.x0 + 1, 2.2, p.z1 - p.z0 + 1); dust.visible = false; dust.material.opacity = .4 + Math.sin(FX.t * .7) * .12; }
   if (!FX.on || this.quality <= 0) { r.setRenderTarget(null); r.render(this.scene, this.camera); return; }
   /* perangkat terlalu berat: matikan efek otomatis */
   FX.slow = dt > 1 / 22 ? FX.slow + dt : Math.max(0, FX.slow - dt * .5);

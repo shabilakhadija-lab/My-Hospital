@@ -3,8 +3,8 @@
 (function () {
 /* dua warung di sisi BARAT klinik (perluasan klinik hanya ke timur & utara) */
 const WR = [
-  { id: 'padang', n: 'Warung Makan Bu Sri', sub: 'masakan rumahan', ic: '🍛', z: 2, col: '#c48a80', menu: [['Nasi rames', 18000], ['Nasi Padang lengkap', 28000]] },
-  { id: 'bakso', n: 'Kedai Bakso & Kopi', sub: 'bakso · kopi · es teh', ic: '🍜', z: -7, col: '#86ab9b', menu: [['Kopi & roti bakar', 15000], ['Bakso urat spesial', 22000]] }];
+  { id: 'padang', n: 'Warung Makan Bu Sri', sub: 'masakan rumahan', ic: '🍛', z: 2, col: '#ff9f8f', menu: [['Nasi rames', 18000], ['Nasi Padang lengkap', 28000]] },
+  { id: 'bakso', n: 'Kedai Bakso & Kopi', sub: 'bakso · kopi · es teh', ic: '🍜', z: -7, col: '#6fd0b4', menu: [['Kopi & roti bakar', 15000], ['Bakso urat spesial', 22000]] }];
 WR.forEach(w => { w.seats = []; [2, 5].forEach(dz => { const z = w.z + dz; w.seats.push({ x: -7.5, z: z + .5, f: [1, 0] }, { x: -5.5, z: z + .5, f: [-1, 0] }); }); });
 F.warung = WR;
 const solids = W.solids;

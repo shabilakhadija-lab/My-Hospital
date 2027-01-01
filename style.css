@@ -178,6 +178,20 @@ button{cursor:pointer;color:var(--ink)}button:disabled{cursor:default}
 .item.mkn{flex-wrap:wrap}.item.mkn .t{flex:1 1 100%}.item.mkn .btn{flex:1}
 .btabs .undo~.x{margin-left:auto}
 
-/* ---- warna lembut & menenangkan ---- */
-:root{--teal:#5f9a92;--teal2:#467e77;--red:#c47a7e;--gold:#d6b474;--ink:#2f3f45;--mut:#74858c;--soft:#eef3f1}
-#hud,#bar,#left,#camctl,#queue,#joy,#buildbar,#sheet,#mission,#toasts,#bubs{filter:saturate(.68) brightness(1.03)}
+/* ---- pastel jernih (tanpa filter, tanpa selubung abu) ---- */
+:root{--teal:#3fbfae;--teal2:#1f8f82;--red:#ff8f96;--gold:#ffd36e;--ink:#33415c;--mut:#6d7b95;--soft:#e8f6ff;--cream:#fffdf8;--line:#5d7391}
+#bar button,.sq,#camctl .sq:not(.gold),.sq.santai{background:linear-gradient(#ffffff,#d9eeff);color:var(--ink);text-shadow:none}
+#bar button{background:linear-gradient(#ffffff,#ffe2d8)}
+.sq.gold,#camctl .sq.gold,.ypill,.btn.g{background:linear-gradient(#fff0b8,#ffd36e);color:#5a4420;text-shadow:none}
+.sq.santai.on,.btn.p,#queue button{background:linear-gradient(#d6fbe9,#98e8c4);color:#175646;text-shadow:none}
+#queue button{border-color:#3c8f76;box-shadow:0 3px 0 #3c8f76}
+#queue button.emg{background:linear-gradient(#ffe0e0,#ffa3a8);color:#7a2230;border-color:#c46270;box-shadow:0 3px 0 #c46270}
+#queue em{background:currentColor}#queue i{background:#ffffffa0}
+.btn{background:#e8eef8;color:var(--ink)}.btn.r,.sh-h .x,.xr{background:#ff9ba1;color:#5c1822}
+#mission,.toast{background:#fffffff2;border-color:var(--line);color:var(--ink)}#mission small{color:var(--teal2)}
+#joy div{background:#ffb56b}
+#sheet{box-shadow:0 0 0 3px #e3f1fd inset,0 10px 40px #0004}#sheetwrap{background:#33415c55}
+.sh-h,.sh-f{border-color:#dce9f6}.item,.opt{background:#fff;border-color:#cfe2f4}.item.on,.opt.on{background:#dcf8ee}
+.rlabel{background:#fffffff2;border-color:#7fa6cc;color:#355a80}
+#hud .me,#hud .day{background:#fffffff2;border-color:var(--line);color:var(--ink);text-shadow:none}
+#hud .me *,#hud .day *{color:var(--ink);text-shadow:none}#hud .str,#hud .str span{color:#c98a12}#hud .face b{background:var(--gold);color:#5a4420}

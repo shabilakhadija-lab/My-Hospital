@@ -7,13 +7,13 @@ GFX.floorCanvas.keramik = (g, w, h) => { g.fillStyle = '#b9ad99'; g.fillRect(0, 
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const v = Math.random() * 8; g.fillStyle = `rgb(${226 + v},${215 + v},${196 + v})`; g.fillRect(i * w / 2 + 2, j * h / 2 + 2, w / 2 - 4, h / 2 - 4); }
   GFX.noise(g, w, h, 1400, .1, true); GFX.noise(g, w, h, 800, .18, false); };
 GFX.floorCanvas.kayu = (g, w, h) => { const n = 6, ph = h / n; for (let j = 0; j < n; j++) { const off = (j * .37 % 1) * w; for (let s = 0; s < 2; s++) { const x0 = (off + s * w / 2) % w, v = Math.random() * 20 - 10;
-  g.fillStyle = `rgb(${138 + v},${94 + v},${60 + v})`; g.fillRect(x0, j * ph, w / 2 - 1.5, ph - 1.5); g.fillRect(x0 - w, j * ph, w / 2 - 1.5, ph - 1.5);
+  g.fillStyle = `rgb(${206 + v},${160 + v},${112 + v})`; g.fillRect(x0, j * ph, w / 2 - 1.5, ph - 1.5); g.fillRect(x0 - w, j * ph, w / 2 - 1.5, ph - 1.5);
   for (let k = 0; k < 9; k++) { g.strokeStyle = `rgba(45,25,10,${.08 + Math.random() * .16})`; const yy = j * ph + 2 + Math.random() * (ph - 5); g.beginPath(); g.moveTo(x0, yy); g.bezierCurveTo(x0 + w * .15, yy + 2, x0 + w * .3, yy - 2, x0 + w / 2 - 2, yy + 1); g.stroke(); } } } };
 
 let M;
 const mats = () => M || (M = {
-  charcoal: m('#3a3c40', { roughness: .45, metalness: .35 }), base: m('#4a4a4c', { roughness: .8 }), wood: m('#a8703f', { roughness: .45, map: PM.wood.map }), white: m('#f3f1ec', { roughness: .55 }),
-  leaf: m('#3f6f33', { roughness: .85 }), leaf2: m('#5a8a3e', { roughness: .85 }), teal: m('#1d6f80', { roughness: .45 }), glow: m('#ffd9a0', { emissive: C('#ffb45a'), emissiveIntensity: 1.1 }), seat: m('#2f3236', { roughness: .35 }) });
+  charcoal: m('#5f7a96', { roughness: .45, metalness: .35 }), base: m('#7890a8', { roughness: .8 }), wood: m('#d9a066', { roughness: .45, map: PM.wood.map }), white: m('#f3f1ec', { roughness: .55 }),
+  leaf: m('#3f6f33', { roughness: .85 }), leaf2: m('#5a8a3e', { roughness: .85 }), teal: m('#1d6f80', { roughness: .45 }), glow: m('#ffd9a0', { emissive: C('#ffb45a'), emissiveIntensity: 1.1 }), seat: m('#5a6f88', { roughness: .35 }) });
 const mk = (p, geo, mat, x, y, z) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; p.add(q); return q; };
 const box = (p, w, h, d, mat, x, y, z, r) => mk(p, GFX.rbox(w, h, d, r === undefined ? .012 : r), mat, x, y, z);
 const signTex = (lines, w, h, bg, fg) => GFX.tex(GFX.canvas(w, h, g => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textBaseline = 'middle';
@@ -73,7 +73,7 @@ W.updateWalls = function (dt) { uw.call(this, dt); if (this.header) this.header.
 
 /* warna bangunan: putih hangat dengan bingkai & atap dinding abu gelap */
 const init = W.init;
-W.init = function (cv) { init.call(this, cv); this.trimMat.color.copy(C('#3a3c40')); this.trimMat.roughness = .45; this.extMat.color.copy(C('#efece4')); };
+W.init = function (cv) { init.call(this, cv); this.trimMat.color.copy(C('#5f7a96')); this.trimMat.roughness = .45; this.extMat.color.copy(C('#efece4')); };
 
 /* kursi tunggu: dudukan hitam berangka logam; meja depan berbilah kayu */
 ['bench', 'chair'].forEach(k => { const f = MD[k]; MD[k] = (g, it) => { mats(); const old = PM.leather; PM.leather = M.seat; try { f(g, it); } finally { PM.leather = old; } }; });
